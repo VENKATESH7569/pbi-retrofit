@@ -1,0 +1,9 @@
+# Run with:  pbi-retrofit run examples/recipe.yaml
+# Paths are relative to this file. The output folder is never committed (see .gitignore).
+template: template-aurora
+report: report-sales
+out: out/report-sales-aurora
+steps:
+  - clean-orphan-bookmarks
+  - layout-migration: { layout: sales-layout.yaml }
+  - ascii-file-names

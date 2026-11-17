@@ -1,0 +1,54 @@
+# ---- Your reports never go to Git -------------------------------------------
+# Power BI projects hold server names, internal URLs, people's names and saved
+# filter values even without data. Keep them out of the repository.
+*.pbip
+*.pbix
+*.pbit
+*.Report/
+*.SemanticModel/
+*.Dataset/
+cache.abf
+.pbi/
+localSettings.json
+
+# Files written by pbi-retrofit about your reports
+inventory.json
+layout.yaml
+layout.yml
+template.manifest.json
+RETROFIT-REPORT.md
+preview.html
+.retrofit/
+out/
+work/
+
+# ---- The fictitious examples are the only projects allowed -------------------
+!examples/
+!examples/**/
+!examples/**/*.pbip
+!examples/**/*.Report/
+!examples/**/*.SemanticModel/
+!examples/**/.pbi/
+examples/**/.pbi/cache.abf
+examples/**/.pbi/localSettings.json
+examples/out/
+
+# ---- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Editors and OS ---------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

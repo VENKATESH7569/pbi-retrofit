@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Aurora"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c9f67148-5cf2-5b81-b70b-321096454689"
+  }
+}

@@ -1,0 +1,129 @@
+"""Readers, aliases, contracts and messages."""
+import json
+
+from conftest import REPORT, ROOT, TEMPLATE
+from pbi_retrofit.cli import main
+from pbi_retrofit.contracts import check
+from pbi_retrofit.core.aliases import page_aliases, resolver
+from pbi_retrofit.core.fit import card_shows_title_and_label, textbox_too_short
+from pbi_retrofit.core.project import Project
+from pbi_retrofit.core.tmdl import read_model
+from pbi_retrofit.template import ROLES, inspect
+from pbi_retrofit.transforms.base import registry
+from pbi_retrofit.transforms.layout_migration import load_layout
+
+
+def test_tmdl_reader():
+    m = read_model(Project.open(REPORT).model_dir)
+    assert {"Total Sales", "Orders", "Avg Ticket", "Units"} <= m["Sales"]["measure"]
+    assert m["Sales"]["types"]["OrderDate"] == "dateTime"
+
+
+def test_aliases():
+    page = Project.open(REPORT).page("Overview")
+    readable, neutral = page_aliases(page)
+    assert "table-top-products" in readable and "slicer-1" in neutral
+    r = resolver(page)
+    assert r("table-top-products") == readable["table-top-products"]
+    assert r(readable["table-top-products"]) == readable["table-top-products"]
+
+
+def test_template_has_every_tag():
+    t = inspect(Project.open(TEMPLATE))
+    assert set(t.items) == set(ROLES)
+    m = t.manifest()
+    assert m["missing"] == [] and check(m, "template.manifest") == []
+
+
+def test_example_template_fits():
+    """The shipped template must not have text boxes that scroll or KPI cards with a doubled title."""
+    t = inspect(Project.open(TEMPLATE))
+    assert not [w for w in t.warnings if w.startswith(("text box", "KPI card"))]
+
+
+def test_fit_checks():
+    def tb(size, height, words="Data are refreshed every morning.", width=520):
+        run = {"value": words, "textStyle": {"fontSize": size}}
+        return {"position": {"width": width, "height": height},
+                "visual": {"visualType": "textbox",
+                           "objects": {"general": [{"properties": {"paragraphs": [{"textRuns": [run]}]}}]}}}
+
+    assert textbox_too_short(tb("9pt", 20)) and not textbox_too_short(tb("9pt", 34))
+    assert textbox_too_short(tb("18pt", 36))
+    assert textbox_too_short(tb("9pt", 34, "word " * 60))  # wraps to several lines
+
+    def card(label_off):
+        objs = {"label": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}]} if label_off else {}
+        title = [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}}}]
+        return {"visual": {"visualType": "cardVisual", "objects": objs, "visualContainerObjects": {"title": title}}}
+
+    assert card_shows_title_and_label(card(False)) and not card_shows_title_and_label(card(True))
+
+
+def test_contracts():
+    assert check(load_layout(ROOT / "examples" / "sales-layout.yaml"), "layout") == []
+    bad = {"pages": [{"source": "x", "rows": [[{"visual": "a", "width": 2}]]}]}
+    assert check(bad, "layout")
+    assert check({"report": "r"}, "recipe")
+
+
+def test_registry():
+    assert {"layout-migration", "freeze-theme-colors", "clean-orphan-bookmarks", "ascii-file-names"} <= set(registry())
+
+
+def test_messages_have_both_languages():
+    d = ROOT / "src" / "pbi_retrofit" / "i18n"
+    en = json.loads((d / "en.json").read_text(encoding="utf-8"))
+    pt = json.loads((d / "pt_BR.json").read_text(encoding="utf-8"))
+    assert set(en) == set(pt)
+
+
+def test_cli_smoke(tmp_path, capsys):
+    assert main(["list-transforms"]) == 0
+    assert main(["--lang", "pt", "inspect-template", str(TEMPLATE), "-o", str(tmp_path / "m.json")]) == 0
+    out = tmp_path / "out"
+    assert main(["--lang", "en", "migrate", "--template", str(TEMPLATE), "--report", str(REPORT),
+                 "--layout", str(ROOT / "examples" / "sales-layout.yaml"), "--out", str(out)]) == 0
+    assert (out / "RETROFIT-REPORT.md").is_file()
+    assert main(["validate", str(out), "--original", str(REPORT)]) == 0
+    assert main(["preview", str(out), "-o", str(tmp_path / "p.html")]) == 0
+    assert "<html" in (tmp_path / "p.html").read_text(encoding="utf-8").lower()
+    assert main(["--lang", "en", "transform", "clean-orphan-bookmarks", "--report", str(REPORT),
+                 "--out", str(tmp_path / "t")]) == 0
+
+
+def test_run_recipe(tmp_path):
+    recipe = tmp_path / "recipe.yaml"
+    recipe.write_text(f"template: {TEMPLATE}\nreport: {REPORT}\nout: {tmp_path / 'o'}\nsteps:\n"
+                      f"  - clean-orphan-bookmarks\n  - layout-migration: {{ layout: {ROOT / 'examples' / 'sales-layout.yaml'} }}\n",
+                      encoding="utf-8")
+    assert main(["run", str(recipe)]) == 0
+
+
+def test_dry_run_writes_nothing(tmp_path):
+    out = tmp_path / "o"
+    assert main(["--lang", "en", "migrate", "--template", str(TEMPLATE), "--report", str(REPORT),
+                 "--layout", str(ROOT / "examples" / "sales-layout.yaml"), "--out", str(out), "--dry-run"]) == 0
+    assert not out.exists()
+
+
+def test_layout_page_names_made_of_digits(tmp_path):
+    """Power BI page names can be all digits; YAML would read them as numbers."""
+    f = tmp_path / "layout.yaml"
+    f.write_text('pages:\n  - source: 90817263544536271809\nreport:\n  groups: [{label: A, pages: [90817263544536271809]}]\n',
+                 encoding="utf-8")
+    lay = load_layout(f)
+    assert lay["pages"][0]["source"] == "90817263544536271809"
+    assert lay["report"]["groups"][0]["pages"] == ["90817263544536271809"]
+
+
+def test_draft_quotes_pages_and_skips_tooltips(report_copy):
+    from pbi_retrofit.inventory import draft_layout
+    page_json = next(p for p in (report_copy / "Sales.Report" / "definition" / "pages").rglob("page.json")
+                     if json.loads(p.read_text(encoding="utf-8"))["displayName"] == "Customers")
+    meta = json.loads(page_json.read_text(encoding="utf-8"))
+    page_json.write_text(json.dumps({**meta, "type": "Tooltip"}), encoding="utf-8")
+    text = draft_layout(Project.open(report_copy))
+    assert main(["inventory", str(report_copy), "-o", str(report_copy.parent / "inv.json")]) == 0
+    assert '  - source: "' in text
+    assert "# tooltip page 'Customers' is not listed" in text and "# Customers" not in text

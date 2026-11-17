@@ -1,0 +1,26 @@
+{
+  "name": "Aurora",
+  "dataColors": [
+    "#7C5CFF",
+    "#22B8CF",
+    "#F59F00",
+    "#E8590C",
+    "#2F9E44",
+    "#AE3EC9",
+    "#1F2A44",
+    "#868E96"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#3B4252",
+  "tableAccent": "#7C5CFF",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#3B4252"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#3B4252"
+    }
+  }
+}

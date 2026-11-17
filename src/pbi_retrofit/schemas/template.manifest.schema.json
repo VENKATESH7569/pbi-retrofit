@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edneyroberto/pbi-retrofit/schemas/template.manifest.schema.json",
+  "title": "pbi-retrofit template manifest",
+  "description": "Written by 'pbi-retrofit inspect-template': the tagged components found in a template.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "template",
+    "page",
+    "roles",
+    "missing"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "template": {
+      "type": "string"
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "name",
+        "width"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number"
+        },
+        "margin": {
+          "type": "number"
+        },
+        "gap": {
+          "type": "number"
+        },
+        "contentTop": {
+          "type": "number"
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "visual",
+            "box"
+          ],
+          "properties": {
+            "visual": {
+              "type": "string"
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "box": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b0a3f9acf3bf6b156c14",
+  "displayName": "Overview",
+  "displayOption": "FitToWidth",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "d2702804cb15b5b6862e",
+      "target": "03201fafe4ce4815ac1b",
+      "type": "NoFilter"
+    }
+  ]
+}

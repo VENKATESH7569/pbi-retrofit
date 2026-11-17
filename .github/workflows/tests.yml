@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - name: Official PBIR schemas (local copy for the tests)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/json-schemas ../ms-schemas
+          git -C ../ms-schemas sparse-checkout set fabric/item/report
+      - run: pytest -q
+        env:
+          PBI_RETROFIT_SCHEMAS: ../ms-schemas
+      - name: Examples are up to date
+        run: |
+          python tools/make_examples.py
+          git diff --exit-code -- examples
+      - name: Example recipe
+        run: pbi-retrofit run examples/recipe.yaml --force

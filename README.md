@@ -1,0 +1,134 @@
+# pbi-retrofit
+
+**Apply a designer's template to existing Power BI reports, on your own machine.**
+Header, tabs, filter bar, KPI cards, containers and theme change. Queries, filters, slicer
+behaviour and interactions stay the same. Nothing is sent anywhere.
+
+[Português](README.pt-BR.md) · [Architecture](ARCHITECTURE.md) · [Template tags](docs/en/template-tags.md) · [Layout file](docs/en/layout.md)
+
+---
+
+## Why
+
+A designer delivers a new standard for your reports (the *template*). You have dozens of
+reports to bring to it. Doing it by hand in Power BI Desktop means rebuilding every page and
+re-checking every slicer, bookmark and interaction.
+
+pbi-retrofit splits the work in two:
+
+- a **generic, deterministic engine** that knows how to move a report into a template without
+  breaking it;
+- a short **layout file** per report, with the decisions only a person (or an AI assistant you
+  choose) can make: which slicers stay in the bar, which charts share a row, what to drop.
+
+## What stays private
+
+- **No network.** The tool has no network code at all; a test fails if any module imports
+  `socket`, `urllib`, `http` or `requests`.
+- **No data.** Only metadata is read (PBIR JSON and TMDL). The data cache (`.pbi/cache.abf`) is
+  never opened and never copied to the output. DAX and M are never evaluated.
+- **Your original is never changed.** The output always goes to another folder.
+- **Nothing goes to Git by accident.** The `.gitignore` blocks `*.pbip`, `*.Report/`,
+  `*.SemanticModel/`, inventories and layout files. Only the fictitious examples are allowed.
+- **AI is optional.** If you want an assistant to draft the layout file, `inventory --anonymize`
+  replaces titles, texts, URLs and field names with placeholders. The map back stays in
+  `.retrofit/anon-map.json` on your machine. What you paste into an assistant goes to its
+  provider: that part is your choice, not the tool's.
+
+## Install
+
+Python 3.10 or newer.
+
+```bash
+pipx install pbi-retrofit            # or: uv tool install pbi-retrofit
+pipx inject pbi-retrofit jsonschema  # optional: validates layout files and the official PBIR schemas
+```
+
+From a clone: `pip install -e ".[dev]"`.
+
+## Quick start with the examples (5 minutes)
+
+The repository ships a fictitious template (`examples/template-aurora`) and an old-style sales
+report with synthetic data (`examples/report-sales`).
+
+```bash
+cd examples
+pbi-retrofit inspect-template template-aurora          # 1. read the template tags
+pbi-retrofit inventory report-sales --layout my.yaml   # 2. describe the report, draft a layout
+pbi-retrofit migrate --template template-aurora --report report-sales \
+                     --layout sales-layout.yaml --out out/sales    # 3-4. migrate and validate
+pbi-retrofit preview out/sales                          # 5. wireframe in out/sales/preview.html
+```
+
+Open `out/sales/Sales.pbip` in Power BI Desktop. `out/sales/RETROFIT-REPORT.md` lists every change,
+every decision to review and the validation result.
+
+## Your own reports
+
+1. **Save both projects as PBIP with the PBIR format** (Power BI Desktop: *File > Save as >
+   Power BI project*, with the *PBIR* preview feature on).
+2. **Tag the template once.** In Power BI Desktop, write a tag between brackets in the
+   *Alt text* of each component (or in the name of a group): `[header]`, `[title]`,
+   `[tab-active]`, `[tab]`, `[filter-bar]`, `[slicer]`, `[kpi-bg]`, `[kpi-card]`, `[container]`…
+   See [template tags](docs/en/template-tags.md). Untagged elements of the header and filter bar
+   (logos, lines, backgrounds) are copied as they are.
+3. `pbi-retrofit inspect-template ./MyTemplate` tells you what it found and what is missing.
+4. `pbi-retrofit inventory ./MyReport --layout layout.yaml` writes `inventory.json` and a layout
+   draft. Every visual gets a readable alias such as `chart-sales-by-region`.
+5. Review `layout.yaml` ([reference](docs/en/layout.md)), then run `migrate`.
+6. Open the result in Power BI Desktop and check it. The preview is only a wireframe.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `inspect-template TEMPLATE` | Reads the tags and writes `template.manifest.json` |
+| `inventory REPORT [--layout FILE] [--anonymize]` | Describes the report and drafts the layout file |
+| `migrate --template --report --layout --out` | Applies the template, writes `RETROFIT-REPORT.md` and validates |
+| `validate PATH [--original] [--schemas]` | References (fields, resources, links, bookmarks, interactions) and, optionally, the official schemas |
+| `preview PATH [--page NAME]` | Wireframe HTML of the pages |
+| `transform NAME --report --out` | Runs one transformation on its own |
+| `run recipe.yaml` | Runs a chain of transformations |
+| `list-transforms` | Lists the transformations, including plugins |
+
+Global options: `--lang pt|en` (default: from `LANG`), `--version`. `migrate` and `transform`
+accept `--dry-run` and refuse to replace a non-empty output folder without `--force`.
+
+**Official schemas.** `validate --schemas DIR` checks every file against a local copy of
+[microsoft/json-schemas](https://github.com/microsoft/json-schemas) (MIT). Clone it once; the
+tool never downloads anything.
+
+## Transformations
+
+| Name | What it does |
+| --- | --- |
+| `layout-migration` | Applies a designer's template to a report |
+| `freeze-theme-colors` | Turns theme color references into hex, so a theme change does not change colors |
+| `clean-orphan-bookmarks` | Removes bookmarks that point to pages or visuals that no longer exist |
+| `ascii-file-names` | Removes accents from file and folder names and fixes the paths in `.pbip` and `definition.pbir` |
+
+New transformations are Python plugins registered in the entry point group
+`pbi_retrofit.transforms`. See [CONTRIBUTING](CONTRIBUTING.md).
+
+## Using an AI assistant
+
+The tool works fully without AI. If you want help writing the layout file:
+
+- **Claude** (Claude Code, Claude desktop with skills): [integrations/claude/SKILL.md](integrations/claude/SKILL.md)
+- **Codex, Cursor and other coding agents**: [integrations/agents/AGENTS.md](integrations/agents/AGENTS.md)
+- **Any chat assistant** (ChatGPT, Gemini, Copilot…): [integrations/generic/PROMPT.md](integrations/generic/PROMPT.md)
+
+All of them follow the same rule: the assistant writes the layout file, the tool validates and
+runs it.
+
+## Limits
+
+- PBIR only. Reports in the old format (a single `report.json`) must be saved as PBIR first.
+- The template is read from one page: the first page that has tags.
+- Custom visuals are moved and get the template's title and background, but their own formatting
+  is not converted.
+- The preview is a wireframe, not the real rendering. Always check the result in Power BI Desktop.
+
+## License
+
+[MIT](LICENSE). Power BI is a trademark of Microsoft; this project is not affiliated with Microsoft.

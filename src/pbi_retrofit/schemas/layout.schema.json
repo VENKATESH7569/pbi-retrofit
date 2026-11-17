@@ -1,0 +1,353 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edneyroberto/pbi-retrofit/schemas/layout.schema.json",
+  "title": "pbi-retrofit layout",
+  "description": "Where each visual of the report goes in the template.",
+  "type": "object",
+  "required": [
+    "pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "navigation": {
+          "enum": [
+            "tabs",
+            "two-level"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "pages"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "pages": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "source"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "source": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "tabWidth": {
+          "type": "number"
+        },
+        "tabsRight": {
+          "type": "number"
+        },
+        "tabsAlign": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "subtabs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "lastUpdate": {
+          "type": "object",
+          "required": [
+            "table"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "table": {
+              "type": "string"
+            },
+            "column": {
+              "type": "string"
+            },
+            "measure": {
+              "type": "string"
+            },
+            "aggregation": {
+              "enum": [
+                "min",
+                "max"
+              ]
+            },
+            "format": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "suffix": {
+              "type": "string"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "column"
+              ]
+            },
+            {
+              "required": [
+                "measure"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pieToDonut": {
+          "type": "boolean"
+        },
+        "splitMultiCards": {
+          "type": "boolean"
+        },
+        "kpiTitleCase": {
+          "enum": [
+            "asis",
+            "upper"
+          ]
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "moreFiltersPerRow": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "margin": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "page name, display name or page-N"
+          },
+          "tab": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "const": false
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "main": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "visual alias (readable or neutral) or visual name"
+                }
+              },
+              "right": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "visual alias (readable or neutral) or visual name"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "more": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "visual alias (readable or neutral) or visual name"
+                }
+              }
+            }
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "visual alias (readable or neutral) or visual name"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "visual"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "visual": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "visual alias (readable or neutral) or visual name"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "titles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "split": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "visual alias (readable or neutral) or visual name"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "visual"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "visual": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "visual alias (readable or neutral) or visual name"
+                      },
+                      "width": {
+                        "oneOf": [
+                          {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\d+/\\d+$"
+                          }
+                        ]
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 40
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "as": {
+                        "enum": [
+                          "donut",
+                          "pie"
+                        ]
+                      },
+                      "note": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "drop": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "visual alias (readable or neutral) or visual name"
+            }
+          }
+        }
+      }
+    }
+  }
+}

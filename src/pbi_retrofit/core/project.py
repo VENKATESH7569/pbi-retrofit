@@ -89,6 +89,7 @@ class Project:
     bookmarks_meta: dict | None
     # set by transforms
     static_resources_from: Path | None = None   # copy StaticResources from here instead of the original
+    extra_static: list = field(default_factory=list)   # [(source file, path under StaticResources)] copied after
     ascii_file_names: bool = False
 
     # ------------------------------------------------------------------ open
@@ -244,6 +245,10 @@ class Project:
             if sr.exists():
                 shutil.rmtree(sr)
             shutil.copytree(self.static_resources_from, sr, ignore=ignore)
+        for src_file, rel in self.extra_static:
+            dst = rep_out / "StaticResources" / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_file, dst)
 
         if self.ascii_file_names:
             rep_out = _ascii_tree(out, rep_out)

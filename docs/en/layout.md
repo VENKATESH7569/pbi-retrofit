@@ -106,3 +106,10 @@ Queries, sorts, filters of the report, page and visual (`filterConfig`), slicer 
 settings, saved selection, sync groups, visual interactions between kept visuals, custom visual
 packages, and the names of the data visuals. Bookmarks that only showed or hid parts of the old
 layout, and that no button uses any more, are removed and listed in `RETROFIT-REPORT.md`.
+
+The template decides how things look; the report keeps what decides how a value reads: the
+number format of KPI cards (display units, decimals), titles that were hidden (unless the layout
+gives a `title`), content defaults of the old theme such as "value (percent)" labels on donuts,
+and images of the report that a kept visual still uses (icons in a card). When the template was
+saved without a Microsoft base theme, the report keeps its own, so Power BI's defaults stay the
+same.

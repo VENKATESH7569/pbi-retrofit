@@ -108,3 +108,10 @@ configuração de seleção, seleção salva, grupos de sincronização, intera�
 ficaram, pacotes de visuais personalizados e os nomes dos visuais de dados. Bookmarks que só
 mostravam ou escondiam partes do layout antigo, e que nenhum botão usa mais, são removidos e
 listados no `RETROFIT-REPORT.md`.
+
+O modelo decide a aparência; o relatório mantém o que decide como um valor é lido: o formato
+numérico dos cards de KPI (unidades, casas decimais), títulos que estavam ocultos (a não ser que o
+layout dê um `title`), padrões de conteúdo do tema antigo, como rótulos "valor (percentual)" nos
+donuts, e imagens do relatório que um visual mantido ainda usa (ícones num card). Quando o modelo
+foi salvo sem tema base da Microsoft, o relatório mantém o seu, para os padrões do Power BI não
+mudarem.

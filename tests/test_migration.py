@@ -1,5 +1,7 @@
 """Golden migration of the fictitious examples and the preservation rules."""
 
+import json
+
 import pytest
 
 from conftest import LAYOUT, REPORT, SCHEMAS, TEMPLATE
@@ -125,3 +127,79 @@ def test_unknown_visual_in_layout(tmp_path):
     with pytest.raises(KeyError, match="chart-does-not-exist"):
         _migrate(TEMPLATE, REPORT, layout, tmp_path / "o", "en",
                  steps=[("layout-migration", {"layout": layout})])
+
+
+def _edit(path, fn):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    fn(data)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _lit(v):
+    return {"expr": {"Literal": {"Value": v}}}
+
+
+def test_report_content_survives_the_template(report_copy, tmp_path):
+    """Lessons from a real report: number formats, hidden titles, theme defaults and images are the report's."""
+    rep = report_copy / "Sales.Report"
+    pages = rep / "definition" / "pages"
+    overview = pages / "b0a3f9acf3bf6b156c14" / "visuals"
+    # the old theme makes pies show "value (percent)"
+    _edit(rep / "StaticResources" / "RegisteredResources" / "Classic.json", lambda t: t.setdefault("visualStyles", {}).update(
+        {"pieChart": {"*": {"labels": [{"labelStyle": "Data value, percent of total"}]}}}))
+    # a KPI with its own number format, a chart whose title is hidden, a chart using an image of the report
+    _edit(overview / "2cd053d99f8a2201790a" / "visual.json", lambda v: v["visual"]["objects"]["value"].append(
+        {"properties": {"labelDisplayUnits": _lit("1D")}, "selector": {"metadata": "Sales.Total Sales"}}))
+    _edit(overview / "38de651b34e5603866a6" / "visual.json", lambda v: v["visual"]["visualContainerObjects"]["title"][0]
+          ["properties"].update({"show": _lit("false")}))
+    image = {"image": {"expr": {"ResourcePackageItem": {"PackageName": "RegisteredResources", "PackageType": 1,
+                                                         "ItemName": "icon.png"}}}}
+    _edit(overview / "38de651b34e5603866a6" / "visual.json", lambda v: v["visual"]["objects"].update(
+        {"plotArea": [{"properties": image}]}))
+    (rep / "StaticResources" / "RegisteredResources" / "icon.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    _edit(rep / "definition" / "report.json", lambda r: next(p for p in r["resourcePackages"] if p["type"] == "RegisteredResources")
+          ["items"].append({"name": "icon.png", "path": "icon.png", "type": "Image"}))
+
+    out = tmp_path / "out"
+    rep_dir, _ = _migrate(TEMPLATE, report_copy, str(LAYOUT), out, "en")
+    got = visuals(Project.open(rep_dir))
+    donut = got["d2702804cb15b5b6862e"][1]["visual"]
+    assert donut["objects"]["labels"][0]["properties"]["labelStyle"] == _lit("'Data value, percent of total'")
+    kpi = got["2cd053d99f8a2201790a"][1]["visual"]
+    assert {"properties": {"labelDisplayUnits": _lit("1D")}, "selector": {"metadata": "Sales.Total Sales"}} in kpi["objects"]["value"]
+    chart = got["38de651b34e5603866a6"][1]["visual"]
+    assert chart["visualContainerObjects"]["title"][0]["properties"]["show"] == _lit("false")
+    assert (rep_dir / "StaticResources" / "RegisteredResources" / "icon.png").is_file()
+    assert validate(rep_dir, original=report_copy).new == []
+
+
+def test_slicer_label_from_text_box_above(report_copy):
+    from pbi_retrofit.transforms.layout_migration import LayoutMigration
+    box = report_copy / "Sales.Report" / "definition" / "pages" / "b0a3f9acf3bf6b156c14" / "visuals" / "label0000000000000000"
+    box.mkdir()
+    (box / "visual.json").write_text(json.dumps({
+        "name": "label0000000000000000", "position": {"x": 1040, "y": 30, "z": 1, "width": 224, "height": 30},
+        "visual": {"visualType": "textbox", "objects": {"general": [{"properties": {"paragraphs": []}}]},
+                   "visualContainerObjects": {"title": [{"properties": {"show": _lit("true"), "text": _lit("'Período'")}}]}}}),
+        encoding="utf-8")
+    page = Project.open(report_copy).page("Overview")
+    assert LayoutMigration._text_above(page.visuals["01252ca77dcf03764a2d"], page) == "Período"
+
+
+def test_base_theme_kept_when_template_has_none(report_copy, tmp_path):
+    rep = report_copy / "Sales.Report"
+    base = rep / "StaticResources" / "SharedResources" / "BaseThemes" / "BASE01.json"
+    base.parent.mkdir(parents=True)
+    base.write_text(json.dumps({"name": "BASE01", "visualStyles": {}}), encoding="utf-8")
+
+    def add_base(r):
+        r["themeCollection"] = {"baseTheme": {"name": "BASE01", "type": "SharedResources"}, **r["themeCollection"]}
+        r["resourcePackages"].insert(0, {"name": "SharedResources", "type": "SharedResources",
+                                         "items": [{"name": "BASE01", "path": "BaseThemes/BASE01.json", "type": "BaseTheme"}]})
+    _edit(rep / "definition" / "report.json", add_base)
+    rep_dir, _ = _migrate(TEMPLATE, report_copy, str(LAYOUT), tmp_path / "out", "en")
+    p = Project.open(rep_dir)
+    assert p.report["themeCollection"]["baseTheme"]["name"] == "BASE01"
+    assert p.report["themeCollection"]["customTheme"]["name"] == "Aurora.json"
+    assert (rep_dir / "StaticResources" / "SharedResources" / "BaseThemes" / "BASE01.json").is_file()
+    assert validate(rep_dir, original=report_copy).new == []

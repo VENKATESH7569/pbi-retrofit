@@ -7,6 +7,8 @@ visual interactions and the names of the data visuals.
 from __future__ import annotations
 
 import copy
+import json
+import re
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,6 +19,7 @@ from ..core.project import BOOKMARK_SCHEMA, PAGE_SCHEMA, VISUAL_SCHEMA, Page, Pr
 from ..template import Item, inspect
 from .base import Result
 from .freeze_theme_colors import FreezeThemeColors
+from .freeze_theme_defaults import FreezeThemeDefaults
 
 DATE_MODES = {"Between", "Relative", "Before", "After"}
 AXIS_TYPES = {"barChart", "clusteredBarChart", "clusteredColumnChart", "columnChart", "lineChart", "areaChart",
@@ -54,6 +57,36 @@ def projections(v: dict) -> list[dict]:
         if role in qs:
             return qs[role].get("projections", [])
     return []
+
+
+NUMBER_FORMAT = ("labelDisplayUnits", "labelPrecision", "showBlankAs")
+
+
+def keep_number_format(card: dict, src: dict, projs: list[dict]) -> None:
+    """The template decides how a KPI looks; the report decides how its number reads (17.971, not 18 Mil)."""
+    def key(v):
+        return "value" if v["visual"]["visualType"] == "cardVisual" else "labels"
+    refs = {p.get("queryRef") for p in projs}
+    default, per_field = {}, []
+    for e in src["visual"].get("objects", {}).get(key(src), []):
+        props = {k: copy.deepcopy(val) for k, val in e.get("properties", {}).items() if k in NUMBER_FORMAT}
+        if not props:
+            continue
+        sel = e.get("selector")
+        if sel and "metadata" in sel:
+            if sel["metadata"] in refs:
+                per_field.append({"properties": props, "selector": copy.deepcopy(sel)})
+        elif not sel or sel.get("id") == "default":
+            default.update(props)
+    if not default and not per_field:
+        return
+    objs = card["visual"].setdefault("objects", {})
+    k = key(card)
+    sel = {"id": "default"} if k == "value" else None
+    if default:
+        set_props(objs, k, default, sel)
+    if per_field:
+        objs[k] = [e for e in objs.get(k, []) if "metadata" not in (e.get("selector") or {})] + per_field
 
 
 def set_button_text(v: dict, value: str) -> None:
@@ -153,6 +186,7 @@ class LayoutMigration:
 
         layout = config["layout"]
         res.merge(FreezeThemeColors().apply(project, {}))     # rule: freeze colors before the theme changes
+        res.merge(FreezeThemeDefaults().apply(project, {}))   # and what the old theme made visuals show
 
         self.T, self.project, self.layout, self.res = T, project, layout, res
         self.new_bookmarks: set[str] = set()
@@ -395,15 +429,39 @@ class LayoutMigration:
         return y + h + 20
 
     # ------------------------------------------------------------------ filter bar
-    def _slicer_label(self, v: dict) -> str:
+    def _slicer_label(self, v: dict, page: Page | None = None) -> str:
         for e in v["visual"].get("objects", {}).get("header", []):
             t = literal_value(e.get("properties", {}).get("text"))
             if t:
                 return t
+        above = self._text_above(v, page) if page else None
+        if above:
+            return above
         p = projections(v)
         if p:
             return p[0].get("displayName") or p[0].get("queryRef", "").split(".")[-1]
         return "Filter"
+
+    @staticmethod
+    def _text_above(v: dict, page: Page) -> str | None:
+        """A slicer without a header text often has its label in a text box right above it."""
+        x, y = page.absolute(v)
+        w = v["position"].get("width", 0)
+        best = None
+        for o in page.visuals.values():
+            if o.get("visual", {}).get("visualType") != "textbox" or o.get("isHidden"):
+                continue
+            ox, oy = page.absolute(o)
+            ow, oh = o["position"].get("width", 0), o["position"].get("height", 0)
+            gap = y - (oy + oh)
+            overlap = min(x + w, ox + ow) - max(x, ox)
+            if -12 <= gap <= 30 and overlap >= min(w, ow) * 0.5:
+                words = " ".join(r.get("value", "") for e in o["visual"].get("objects", {}).get("general", [])
+                                 for para in e.get("properties", {}).get("paragraphs", []) or []
+                                 for r in para.get("textRuns", []) or []).strip() or title_of(o) or ""
+                if words and len(words) <= 40 and (best is None or gap < best[0]):
+                    best = (gap, words)
+        return best[1] if best else None
 
     def _style_slicer(self, B, src: dict, tpl: Item, label: str) -> dict:
         v = copy.deepcopy(tpl.visual)
@@ -491,10 +549,10 @@ class LayoutMigration:
         gap = 16
         sw = (x1 - x0 - (n - 1) * gap) / n
         for i, v in enumerate(main):
-            sv = self._style_slicer(B, v, slots[0], self._slicer_label(v))
+            sv = self._style_slicer(B, v, slots[0], self._slicer_label(v, page))
             B.add(sv, x0 + i * (sw + gap) - FB.box[0], sy - FB.box[1], sw, sh, g, 3000 + i)
         if right is not None:
-            label = self._slicer_label(right)
+            label = self._slicer_label(right, page)
             if slicer_mode(right) in DATE_MODES:
                 if sdl:
                     lv = B.clone(sdl.visual, "date-label")
@@ -563,7 +621,7 @@ class LayoutMigration:
         sw = (avail - (per_row - 1) * 16) / per_row
         for i, v in enumerate(more):
             r, c = divmod(i, per_row)
-            label = self._slicer_label(v)
+            label = self._slicer_label(v, page)
             if slicer_mode(v) in DATE_MODES and T.first("slicer-date"):
                 sv = self._style_date_slicer(v, T.first("slicer-date"))
                 hdr = default_entry(sv["visual"]["objects"], "header")
@@ -660,6 +718,7 @@ class LayoutMigration:
                 if first:
                     c["name"] = v["name"]
                 c["visual"]["query"] = {"queryState": {role: {"projections": copy.deepcopy(ps)}}}
+                keep_number_format(c, v, ps)
                 if title is not None:
                     if self.defaults["kpiTitleCase"] == "upper":
                         title = title.upper()
@@ -711,7 +770,10 @@ class LayoutMigration:
                 vco[k] = copy.deepcopy(tvco[k])
         if tpl and "title" in tvco:
             props = {k: val for k, val in (tvco["title"][0].get("properties", {})).items() if k != "text"}
-            old = (vco.get("title") or [{}])[0].get("properties", {}).get("text")
+            orig = (vco.get("title") or [{}])[0].get("properties", {})
+            old = orig.get("text")
+            if title is None and literal_value(orig.get("show")) == "false":
+                props["show"] = lit("false")    # a hidden title would show the field names
             vco["title"] = [{"properties": props}]
             if title is not None:
                 vco["title"][0]["properties"]["text"] = text(title)
@@ -876,6 +938,8 @@ class LayoutMigration:
         new = copy.deepcopy(tpl.report)
         new["resourcePackages"] = [p for p in src.get("resourcePackages", []) if p.get("type") == "CustomVisual"] + \
             [p for p in new.get("resourcePackages", []) if p.get("type") != "CustomVisual"]
+        self._keep_used_images(src, new)
+        self._keep_base_theme(src, new)
         for k in ("filterConfig", "publicCustomVisuals"):
             if src.get(k):
                 new[k] = src[k]
@@ -884,6 +948,53 @@ class LayoutMigration:
         order = ["$schema", "themeCollection", "filterConfig", "objects", "publicCustomVisuals", "resourcePackages", "settings"]
         rest = [k for k in new if k not in order]
         self.project.report = {k: new[k] for k in order + rest if k in new}
+
+
+    def _keep_base_theme(self, src: dict, new: dict) -> None:
+        """A template saved without a base theme would leave the report with none, and Power BI's
+        defaults (card image size, donut labels...) would change. Then the report keeps its own."""
+        tc = new.setdefault("themeCollection", {})
+        base = src.get("themeCollection", {}).get("baseTheme")
+        if tc.get("baseTheme") or not base:
+            return
+        items = [it for pkg in src.get("resourcePackages", []) if pkg.get("type") == "SharedResources"
+                 for it in pkg.get("items", []) if it.get("type") == "BaseTheme" and it.get("name") == base.get("name")]
+        if not items:
+            return
+        f = self.project.report_dir / "StaticResources" / "SharedResources" / items[0].get("path", "")
+        if not f.is_file():
+            return
+        new["themeCollection"] = {"baseTheme": copy.deepcopy(base), **tc}
+        pkg = next((p for p in new.setdefault("resourcePackages", []) if p.get("type") == "SharedResources"), None)
+        if pkg is None:
+            pkg = {"name": "SharedResources", "type": "SharedResources", "items": []}
+            new["resourcePackages"].insert(0, pkg)
+        pkg.setdefault("items", []).append(copy.deepcopy(items[0]))
+        self.project.extra_static.append((f, f"SharedResources/{items[0]['path']}"))
+        self.res.changes.append(f"base theme {base.get('name')} of the report kept (the template has none)")
+
+    def _keep_used_images(self, src: dict, new: dict) -> None:
+        """Images of the report that kept visuals still use (icons in a card, for example) stay."""
+        used = set()
+        for page in self.project.pages:
+            for v in page.visuals.values():
+                used.update(re.findall(r'"ItemName": "([^"]+)"', json.dumps(v, ensure_ascii=False)))
+        have = {it.get("name") for pkg in new.get("resourcePackages", []) for it in pkg.get("items", [])}
+        keep = [it for pkg in src.get("resourcePackages", []) if pkg.get("type") == "RegisteredResources"
+                for it in pkg.get("items", []) if it.get("name") in used - have]
+        if not keep:
+            return
+        pkg = next((p for p in new.setdefault("resourcePackages", []) if p.get("type") == "RegisteredResources"), None)
+        if pkg is None:
+            pkg = {"name": "RegisteredResources", "type": "RegisteredResources", "items": []}
+            new["resourcePackages"].append(pkg)
+        base = self.project.report_dir / "StaticResources" / "RegisteredResources"
+        for it in keep:
+            f = base / it.get("path", it["name"])
+            if f.is_file():
+                pkg.setdefault("items", []).append(copy.deepcopy(it))
+                self.project.extra_static.append((f, f"RegisteredResources/{it.get('path', it['name'])}"))
+        self.res.changes.append(f"{len(keep)} images of the report kept (still used by kept visuals)")
 
 
 def load_layout(path: str | Path) -> dict:

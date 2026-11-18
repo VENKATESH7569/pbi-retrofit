@@ -34,9 +34,10 @@ def registry() -> dict[str, Transform]:
     from .ascii_file_names import AsciiFileNames
     from .clean_orphan_bookmarks import CleanOrphanBookmarks
     from .freeze_theme_colors import FreezeThemeColors
+    from .freeze_theme_defaults import FreezeThemeDefaults
     from .layout_migration import LayoutMigration
 
-    found: dict[str, Transform] = {t.name: t for t in (FreezeThemeColors(), CleanOrphanBookmarks(),
+    found: dict[str, Transform] = {t.name: t for t in (FreezeThemeColors(), FreezeThemeDefaults(), CleanOrphanBookmarks(),
                                                         AsciiFileNames(), LayoutMigration())}
     try:
         from importlib.metadata import entry_points

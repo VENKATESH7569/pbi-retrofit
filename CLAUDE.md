@@ -1,0 +1,72 @@
+# CLAUDE.md
+
+pbi-retrofit applies a designer's template to existing Power BI reports (PBIP, PBIR format), on the
+user's machine. A generic, deterministic engine does the work; a short `layout.yaml` per report holds
+the decisions only a person can make. Start with [README.md](README.md),
+[ARCHITECTURE.md](ARCHITECTURE.md) and [CONTRIBUTING.md](CONTRIBUTING.md); the layout file is in
+[docs/en/layout.md](docs/en/layout.md) and the template tags in
+[docs/en/template-tags.md](docs/en/template-tags.md).
+
+The maintainer writes in Portuguese (pt-BR): reply in Portuguese. Code, comments, commit messages and
+the English docs stay in English.
+
+## Rules that are never bent
+
+- **No network code.** `tests/test_privacy.py` fails on `socket`, `urllib`, `http`, `requests`.
+- **No data.** Read only PBIR JSON and TMDL. Never open `.pbi/cache.abf`; never evaluate DAX or M.
+- **Inputs are read-only.** Output always goes to a new folder.
+- **No real report in the repository**, and nothing *from* one either: no page names, titles,
+  field names, server names, company or people names in code, tests, docs, commit messages or
+  issues. Real reports live outside this folder. To reproduce a bug, rebuild its structure with
+  fictitious data (`tools/make_examples.py`) or edit a copy of the example in a test (see
+  `test_report_content_survives_the_template` in `tests/test_migration.py`).
+- **Determinism.** Same input, same bytes. New names come from `core.expr.uid`.
+- **Bilingual.** New CLI messages go to `i18n/en.json` and `i18n/pt_BR.json`; user-visible
+  behaviour changes go to `docs/en` and `docs/pt-BR`, and a line in `CHANGELOG.md`.
+
+## Design rule learned from the pilot
+
+The template decides how things look; the report keeps what decides how a value reads: number
+formats of KPI cards, titles that were hidden, content defaults of the old theme (often in the
+Microsoft base theme under `StaticResources/SharedResources/BaseThemes`), images a kept visual
+still uses. When something in a migrated report reads differently from the original, look for a
+property the engine replaced wholesale.
+
+## Commands
+
+The machine is macOS with Homebrew Python (externally managed): use the project venv.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # once
+.venv/bin/pytest -q                                          # tests
+.venv/bin/python tools/make_examples.py                      # regenerate examples/ (then commit them)
+.venv/bin/pbi-retrofit run examples/recipe.yaml --force      # migrate the example into examples/out/
+```
+
+CI (`.github/workflows/tests.yml`) also checks the official PBIR schemas, that `examples/` matches
+`tools/make_examples.py` byte for byte, and the example recipe. If template sizes change, update
+the page heights in `test_golden_layout`.
+
+## Power BI Desktop is not available here
+
+Desktop runs on the maintainer's Windows machine. Rendering can only be checked from the PDFs
+they export. Size estimates (the constants in `src/pbi_retrofit/core/fit.py`, text box heights in
+the Aurora template) are calibrated from those PDFs; say so when a fix depends on them.
+
+Diagnosing a real report: run `inventory` and `migrate` into a separate work folder outside the
+repository, compare the original and migrated `visual.json` files, fix the engine generically, then
+add a test with fictitious data.
+
+## Git
+
+- Branch `main`, remote `github.com/edneyroberto/pbi-retrofit` (private for now).
+- Commit or push only when asked. Commits carry no `Co-Authored-By: Claude` line and PRs no
+  "Generated with Claude Code" line.
+- Before committing, check that `git status` shows no report, inventory or layout file.
+
+## Where things stand
+
+Version 0.1.0, not released. Next, in order: confirm the latest fixes in Power BI Desktop, then
+v0.2 with an `audit` transformation (only reports problems; reuse `core/fit.py` and `validate`),
+publishing on PyPI (the name `pbi-retrofit` was free in Nov 2026), a local MCP server and
+`theme-swap`. Make the repository public once the README reads well to outsiders.

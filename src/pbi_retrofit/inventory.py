@@ -7,6 +7,7 @@ map back to the real values stays on the user's machine.
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -156,8 +157,9 @@ def _hidden_behind(page, v) -> bool:
             continue
         ox, oy = page.absolute(o)
         ow, oh = o["position"].get("width", 0), o["position"].get("height", 0)
-        if o["position"].get("z", 0) > z and ox <= x and oy <= y and ox + ow >= x + w and oy + oh >= y + h \
-                and kind(o) in ("chart", "table", "matrix"):
+        t = 4  # px: hand-placed visuals rarely line up exactly
+        if o["position"].get("z", 0) > z and ox <= x + t and oy <= y + t and ox + ow >= x + w - t and oy + oh >= y + h - t \
+                and kind(o) in ("chart", "table", "matrix", "card", "visual"):
             return True
     return False
 
@@ -200,10 +202,15 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
         slicers = [v for v in vs if kind(v) == "slicer" and v not in bad]
         dates = [v for v in slicers if is_date_slicer(v, model)]
         others = [v for v in slicers if not is_date_slicer(v, model)]
+        others = [v for v in others if not v.get("isHidden")] + [v for v in others if v.get("isHidden")]
+        shown = sum(1 for v in others if not v.get("isHidden"))
         right = dates[0] if dates else (others.pop(4) if len(others) > 4 else None)
-        main, more = others[:4], others[4:] + dates[1:]
-        cards = [v for v in vs if kind(v) == "card" and not _is_header_card(page, v) and v not in bad]
-        data = [v for v in vs if kind(v) in ("chart", "table", "matrix", "visual") and "visual" in v and v not in bad]
+        n_main = min(4, shown) if shown else min(4, len(others))
+        main, more = others[:n_main], others[n_main:] + dates[1:]
+        cards = [v for v in vs if kind(v) == "card" and not _is_header_card(page, v) and v not in bad
+                 and v["position"].get("height", 0) <= KPI_MAX_HEIGHT]
+        data = [v for v in vs if (kind(v) in ("chart", "table", "matrix", "visual") or kind(v) == "card" and v not in cards
+                                  and not _is_header_card(page, v)) and "visual" in v and v not in bad]
         navs = [v for v in data if v["visual"].get("visualType") in NAVIGATORS]
         drop = navs + [v for v in data if v not in navs and _hidden_behind(page, v)]
         data = [v for v in data if v not in drop]
@@ -216,7 +223,7 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
                 rows.append([v])
                 continue
             y = page.absolute(v)[1]
-            if cur and (len(cur) == 2 or cur_y is None or abs(y - cur_y) > 60):
+            if cur and (len(cur) == MAX_PER_ROW or cur_y is None or abs(y - cur_y) > 60):
                 rows.append(cur)
                 cur = []
             if not cur:
@@ -224,6 +231,7 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
             cur.append(v)
         if cur:
             rows.append(cur)
+        rows = [sorted(r, key=lambda v: page.absolute(v)[0]) for r in rows]
         rest = [v for v in vs if v not in slicers + cards + data + drop + bad]
         name = page.name if not anonymize else f"page-{project.pages.index(page) + 1}"
         L.append(f"  - source: {json.dumps(name)}" + ("" if anonymize else f"          # {page.display_name.strip()}"))
@@ -242,9 +250,10 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
         L.append("    rows:")
         for r in rows:
             parts = []
-            for v in r:
-                w = "1" if len(r) == 1 else "1/2"
-                extra = ", height: 450" if kind(v) in ("table", "matrix") else ""
+            need = max((h for h in map(_row_height, r) if h), default=None)
+            widths = _row_widths(r)
+            for v, w in zip(r, widths):
+                extra = f", height: {need}" if need else ""
                 parts.append(f"{{ visual: {alias[v['name']]}, width: {w}{extra} }}")
             L.append(f"      - [{', '.join(parts)}]")
         if not rows:
@@ -264,6 +273,35 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
 
 
 NAVIGATORS = {"pageNavigator", "bookmarkNavigator"}
+KPI_MAX_HEIGHT = 150      # taller cards are panels of content: they go to the rows
+CONTAINER_PAD = 48        # room the template container takes around a visual, top + bottom
+DEFAULT_ROW = {"table": 450, "matrix": 450, "card": 200}
+
+
+MAX_PER_ROW = 3
+
+
+def _row_widths(row) -> list[str]:
+    """Widths in twelfths, in proportion to the original widths, adding up to 1."""
+    if len(row) == 1:
+        return ["1"]
+    ws = [max(v["position"].get("width", 0), 1) for v in row]
+    parts = [max(1, round(w / sum(ws) * 12)) for w in ws]
+    parts[parts.index(max(parts))] += 12 - sum(parts)
+    out = []
+    for n in parts:
+        g = math.gcd(n, 12)
+        out.append("1" if n == 12 else f"{n // g}/{12 // g}")
+    return out
+
+
+def _row_height(v) -> int | None:
+    """Row height for the draft: the default, or the original height when the visual needs more."""
+    default = DEFAULT_ROW.get(kind(v), 350)
+    need = int(-(-(v["position"].get("height", 0) + CONTAINER_PAD) // 10) * 10)
+    if need > default:
+        return need
+    return default if kind(v) in ("table", "matrix") else None
 
 
 def _is_header_card(page, v) -> bool:

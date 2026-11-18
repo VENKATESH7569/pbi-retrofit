@@ -127,3 +127,11 @@ def test_draft_quotes_pages_and_skips_tooltips(report_copy):
     assert main(["inventory", str(report_copy), "-o", str(report_copy.parent / "inv.json")]) == 0
     assert '  - source: "' in text
     assert "# tooltip page 'Customers' is not listed" in text and "# Customers" not in text
+
+
+def test_draft_row_widths_follow_the_original():
+    from pbi_retrofit.inventory import _row_widths
+    row = [{"position": {"width": w}} for w in (286, 330, 622)]
+    assert _row_widths(row) == ["1/4", "1/4", "1/2"]
+    assert _row_widths(row[:1]) == ["1"]
+    assert _row_widths([{"position": {"width": 500}}, {"position": {"width": 500}}]) == ["1/2", "1/2"]

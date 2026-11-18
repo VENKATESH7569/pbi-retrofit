@@ -1,0 +1,55 @@
+table Sample
+	lineageTag: 663ea4fd-2ffd-5a26-bb0b-7a58c7777e25
+
+	measure Total = SUM(Sample[Value])
+		formatString: #,0
+		lineageTag: c153426c-bbd4-5314-b1e2-581db22c2b9d
+
+	column Category
+		dataType: string
+		lineageTag: d9185e38-6426-5c1d-97f0-433f408a202e
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d70cd8c4-712b-5e3d-b312-96b9d09517a7
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: db2c3b83-e508-5623-b74b-0317bcfa3f58
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sample = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Category = text, Date = date, Value = number], {
+						{"A", #date(2025, 1, 15), 46.19},
+						{"A", #date(2025, 6, 15), 54.78},
+						{"A", #date(2025, 12, 15), 83.94},
+						{"B", #date(2025, 1, 15), 47.25},
+						{"B", #date(2025, 6, 15), 50.63},
+						{"B", #date(2025, 12, 15), 56.99},
+						{"C", #date(2025, 1, 15), 24.77},
+						{"C", #date(2025, 6, 15), 50.95},
+						{"C", #date(2025, 12, 15), 60.39},
+						{"D", #date(2025, 1, 15), 73.44},
+						{"D", #date(2025, 6, 15), 17.53},
+						{"D", #date(2025, 12, 15), 34.27}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

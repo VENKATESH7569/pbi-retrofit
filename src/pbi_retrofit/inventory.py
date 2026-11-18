@@ -207,6 +207,32 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
         right = dates[0] if dates else (others.pop(4) if len(others) > 4 else None)
         n_main = min(4, shown) if shown else min(4, len(others))
         main, more = others[:n_main], others[n_main:] + dates[1:]
+        composed = _composed(page, vs)
+        if composed:
+            name = page.name if not anonymize else f"page-{project.pages.index(page) + 1}"
+            L.append(f"  - source: {json.dumps(name)}" + ("" if anonymize else f"          # {page.display_name.strip()}"))
+            if page.meta.get("visibility") == "HiddenInViewMode":
+                L.append(c("    tab: false                # hidden page: no tab", "    tab: false                # página oculta: sem aba"))
+            elif anonymize:
+                L.append(c("    # tab: the page name is kept", "    # tab: o nome da página é mantido"))
+            else:
+                L.append(f"    tab: {json.dumps(page.display_name.strip(), ensure_ascii=False)}")
+            why = {"grid": c("many cards", "muitos cards"), "stack": c("visuals stacked and toggled", "visuais sobrepostos e alternados"),
+                   "bookmarks": c("buttons that open bookmarks", "botões que abrem bookmarks")}
+            L.append(c(f"    body: keep                # composed page ({', '.join(why[r] for r in composed)}): body kept as designed",
+                       f"    body: keep                # tela montada ({', '.join(why[r] for r in composed)}): corpo mantido como desenhado"))
+            L.append("    filters:")
+            L.append(f"      main: [{', '.join(alias[v['name']] for v in main)}]")
+            L.append(f"      right: {alias[right['name']] if right else 'null'}")
+            L.append(f"      more: [{', '.join(alias[v['name']] for v in more)}]")
+            drops = _keep_drops(page, vs)
+            L.append(c("    drop:                     # old header and page background",
+                       "    drop:                     # cabeçalho antigo e fundo da página"))
+            if drops:
+                L += [f"      - {alias[v['name']]}" for v in drops]
+            else:
+                L[-1] = "    drop: []"
+            continue
         cards = [v for v in vs if kind(v) == "card" and not _is_header_card(page, v) and v not in bad
                  and v["position"].get("height", 0) <= KPI_MAX_HEIGHT]
         data = [v for v in vs if (kind(v) in ("chart", "table", "matrix", "visual") or kind(v) == "card" and v not in cards
@@ -273,6 +299,67 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
 
 
 NAVIGATORS = {"pageNavigator", "bookmarkNavigator"}
+GRID_CARDS = 8            # this many cards (not KPIs) means a hand-made grid of cards
+STACKED = 3               # this many data visuals on top of each other means views toggled by bookmarks
+BOOKMARK_BUTTONS = 4      # this many buttons opening bookmarks means pop-ups or toggled views
+DECORATION = ("shape", "image")
+
+
+def _area(page, v):
+    x, y = page.absolute(v)
+    return x, y, x + v["position"].get("width", 0), y + v["position"].get("height", 0)
+
+
+def _composed(page, vs) -> list[str]:
+    """Why a page is hand-composed (its body should be kept as designed), or [] when it is a plain page."""
+    why = []
+    cards = [v for v in vs if kind(v) == "card" and not _is_header_card(page, v)]
+    if len(cards) >= GRID_CARDS:
+        why.append("grid")
+    data = [v for v in vs if kind(v) in ("chart", "table", "matrix")]
+    stacked = 0
+    for v in data:
+        ax0, ay0, ax1, ay1 = _area(page, v)
+        a = max((ax1 - ax0) * (ay1 - ay0), 1)
+        for o in data:
+            if o is v:
+                continue
+            bx0, by0, bx1, by1 = _area(page, o)
+            inter = max(0, min(ax1, bx1) - max(ax0, bx0)) * max(0, min(ay1, by1) - max(ay0, by0))
+            if inter >= 0.8 * a:
+                stacked += 1
+                break
+    if stacked >= STACKED:
+        why.append("stack")
+    buttons = [v for v in vs if v.get("visual", {}).get("visualType") == "actionButton"
+               and '"Bookmark"' in json.dumps(v["visual"].get("visualContainerObjects", {}).get("visualLink", []))]
+    if len(buttons) >= BOOKMARK_BUTTONS:
+        why.append("bookmarks")
+    return why
+
+
+def _decorative(page, v) -> bool:
+    if "visualGroup" in v:
+        desc = page.descendants(v["name"])
+        return bool(desc) and all("visualGroup" in d or kind(d) in DECORATION for d in desc)
+    return kind(v) in DECORATION
+
+
+def _keep_drops(page, vs) -> list:
+    """For a kept body: the old header (above the content) and visible full-page backgrounds.
+    Hidden elements stay: they are pop-ups opened by buttons."""
+    top = [v for v in vs if not v.get("parentGroupName") and not v.get("isHidden")]
+    pw, ph = float(page.meta.get("width") or 1280), float(page.meta.get("height") or 720)
+    backgrounds = [v for v in top if _decorative(page, v)
+                   and v["position"].get("width", 0) * v["position"].get("height", 0) >= 0.8 * pw * ph]
+    content = [v for v in top if v not in backgrounds and kind(v) not in ("text", "button", "image", "shape", "slicer")
+               and v.get("visual", {}).get("visualType") not in NAVIGATORS
+               and not (kind(v) == "card" and v["position"].get("height", 0) < 50)]   # small cards: "updated on"
+    content_top = min((page.absolute(v)[1] for v in content), default=0)
+    header = [v for v in top if v not in backgrounds and kind(v) != "slicer" and _area(page, v)[3] <= content_top + 4]
+    apply = [v for v in top if v not in header and "'ApplyAllSlicers'" in
+             json.dumps(v.get("visual", {}).get("visualContainerObjects", {}).get("visualLink", []))]
+    return backgrounds + header + apply     # the template has its own apply-filters button
 KPI_MAX_HEIGHT = 150      # taller cards are panels of content: they go to the rows
 CONTAINER_PAD = 48        # room the template container takes around a visual, top + bottom
 DEFAULT_ROW = {"table": 450, "matrix": 450, "card": 200}

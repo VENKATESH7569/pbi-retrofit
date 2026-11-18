@@ -78,6 +78,7 @@ pages:
 | `source` | A página no relatório original |
 | `tab` | Texto da aba, ou `false` para página acessada só por links |
 | `note` | Troca o `report.note` nesta página |
+| `body` | `rows` (padrão): linha de KPIs e linhas de gráficos. `keep`: o corpo mantém a composição original (veja abaixo) |
 | `filters.main` | Slicers distribuídos na área de slicers do modelo, da esquerda para a direita |
 | `filters.right` | O slicer colocado onde o modelo tem `[slicer-date]`. Slicer de lista também é aceito |
 | `filters.more` | Slicers do painel de filtros extras, aberto pelo `[more-filters]` |
@@ -93,6 +94,20 @@ Itens das linhas:
 - `title`: troca o título do visual.
 - `as`: `donut` ou `pie`, para trocar o `pieToDonut` de um gráfico.
 - `note`: `false` para não colocar o `[table-note]` abaixo de uma tabela.
+
+## Telas montadas à mão (`body: keep`)
+
+Algumas páginas são desenhadas à mão, e não organizadas em linhas: uma grade de cards com caixas de texto como rótulos, um
+fluxo de cards de status com botões que abrem pop-ups, várias tabelas empilhadas no mesmo lugar e
+alternadas por bookmarks. Levar isso para linhas quebraria tudo. Com `body: keep` o modelo troca
+cabeçalho, abas, barra de filtros e tema, e o corpo abaixo mantém a composição: posições, pop-ups
+ocultos, botões e bookmarks continuam funcionando. O corpo desce para baixo da barra de filtros e
+se ajusta à largura do modelo (cresce no máximo 1,25 vez, por exemplo quando um painel lateral
+antigo de slicers foi para a barra). `kpis` e `rows` são ignorados; `drop` lista o cabeçalho e o
+fundo antigos.
+
+O rascunho do layout sugere `body: keep` quando a página tem muitos cards que não são KPIs, visuais
+de dados sobrepostos ou vários botões que abrem bookmarks.
 
 ## O que acontece com visuais não listados
 

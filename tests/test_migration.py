@@ -203,3 +203,70 @@ def test_base_theme_kept_when_template_has_none(report_copy, tmp_path):
     assert p.report["themeCollection"]["customTheme"]["name"] == "Aurora.json"
     assert (rep_dir / "StaticResources" / "SharedResources" / "BaseThemes" / "BASE01.json").is_file()
     assert validate(rep_dir, original=report_copy).new == []
+
+
+def test_keep_body_preserves_a_composed_page(tmp_path):
+    """A hand-made page keeps its body: names, hidden pop-ups and relative positions; only header,
+    filter bar and theme change."""
+    from pbi_retrofit.transforms.layout_migration import load_layout
+    layout = load_layout(LAYOUT)
+    page = next(pc for pc in layout["pages"] if pc["source"] == "Customers")
+    page.pop("rows")
+    page.update({"body": "keep", "drop": ["text-customers"]})
+    rep_dir, results = _migrate(TEMPLATE, REPORT, layout, tmp_path / "out", "en",
+                                steps=[("layout-migration", {"layout": layout})])
+    before = Project.open(REPORT).page("Customers")
+    after = Project.open(rep_dir).page("Customers")
+    table, donut = "827c7b4820c2bb0b42ea", "ea32aa5381e170784694"         # keep their names
+    assert {table, donut} <= set(after.visuals)
+    s = after.visuals[table]["position"]["width"] / before.visuals[table]["position"]["width"]
+    (tbx, tby), (dbx, dby) = before.absolute(before.visuals[table]), before.absolute(before.visuals[donut])
+    (tax, tay), (dax, day) = after.absolute(after.visuals[table]), after.absolute(after.visuals[donut])
+    assert abs((dax - tax) - (dbx - tbx) * s) < 1 and abs((day - tay) - (dby - tby) * s) < 1   # same composition
+    assert all(after.absolute(v)[0] + v["position"]["width"] <= 1280.5 for v in after.visuals.values())
+    assert any("body kept as designed" in c for r in results for c in r.changes)
+    assert validate(rep_dir, original=REPORT).new == []
+
+
+def test_draft_keeps_hand_made_pages(report_copy):
+    """Many cards on a page mean a hand-made grid: the draft proposes body: keep instead of a KPI row."""
+    from pbi_retrofit.inventory import draft_layout
+    visuals = report_copy / "Sales.Report" / "definition" / "pages" / "00044cae1a2891e693c8" / "visuals"
+    card = json.loads((REPORT / "Sales.Report" / "definition" / "pages" / "b0a3f9acf3bf6b156c14" / "visuals" /
+                       "34d31b7f590684dd2e41" / "visual.json").read_text(encoding="utf-8"))
+    for i in range(8):
+        c = json.loads(json.dumps(card))
+        c["name"] = f"gridcard{i:012d}"
+        c["position"].update({"x": 300 + (i % 4) * 90, "y": 300 + (i // 4) * 60, "width": 80, "height": 54})
+        (visuals / c["name"]).mkdir()
+        (visuals / c["name"] / "visual.json").write_text(json.dumps(c), encoding="utf-8")
+    text = draft_layout(Project.open(report_copy))
+    customers = text.split("# Customers")[1]
+    assert "body: keep" in customers.split("- source:")[0]
+
+
+def test_boreal_template(tmp_path):
+    """A second template with other geometry (3 slicer slots, 1366 px, other margins) works the same."""
+    from pbi_retrofit.template import inspect
+    boreal = TEMPLATE.parent / "template-boreal"
+    t = inspect(Project.open(boreal))
+    assert t.warnings == [] and t.width == 1366 and t.margin() == 32 and t.gap() == 16
+    rep_dir, _ = _migrate(boreal, REPORT, str(LAYOUT), tmp_path / "out", "en")
+    p = Project.open(rep_dir)
+    assert all(pg.meta["width"] == 1366 for pg in p.pages)
+    assert p.report["themeCollection"]["customTheme"]["name"] == "Boreal.json"
+    assert validate(rep_dir, original=REPORT).new == []
+
+
+def test_subtabs_fit_the_page(tmp_path):
+    """Many pages in one navigation group: the sub-tab row shrinks instead of running off the page."""
+    from pbi_retrofit.transforms.layout_migration import load_layout
+    layout = load_layout(LAYOUT)
+    pages = [pc["source"] for pc in layout["pages"]]
+    layout["report"] = {**layout.get("report", {}), "navigation": "two-level", "subtabs": {"width": 600},
+                        "groups": [{"label": "All", "pages": pages}]}
+    rep_dir, results = _migrate(TEMPLATE, REPORT, layout, tmp_path / "out", "en",
+                                steps=[("layout-migration", {"layout": layout})])
+    for pg in Project.open(rep_dir).pages:
+        assert all(pg.absolute(v)[0] + v["position"]["width"] <= pg.meta["width"] + 0.5 for v in pg.visuals.values())
+    assert any("sub-tabs do not fit" in w for r in results for w in r.warnings)

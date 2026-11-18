@@ -8,7 +8,8 @@
   `ascii-file-names`.
 - Navigation in tabs or in two levels (groups and sub-tabs).
 - JSON Schemas for the layout file, the recipe and the template manifest.
-- Fictitious examples: the Aurora template and a sales report with synthetic data.
+- Fictitious examples: the Aurora and Boreal templates (Boreal: light header, 3 slicer slots,
+  1366 px page) and a sales report with synthetic data.
 - Messages and documentation in English and Portuguese.
 - Size checks: `inspect-template` warns about text boxes shorter than their font and new cards
   that show both a title and a label; `migrate` warns when replaced text no longer fits.
@@ -22,6 +23,11 @@
   theme's content defaults (new transform `freeze-theme-defaults`, e.g. donut "value (percent)"
   labels from the Microsoft base theme) and report images still used by kept visuals.
 - Date slicer label comes from the text box above the slicer when its header has no text.
+- `body: keep` page mode for hand-made pages (card grids, pop-ups, views switched by bookmarks):
+  only header, filter bar and theme change; the draft proposes it and drops the old header,
+  page background and old apply-filters button.
+- The text fit check of `migrate` no longer reports the report's own untouched text boxes.
+- Sub-tabs (two-level navigation) shrink to fit the page instead of running off its edge.
 - The report keeps its Microsoft base theme when the template has none (card image size, label
   styles and other Power BI defaults stay the same).
 - Layout draft: up to 3 visuals per row with widths in proportion to the original; visible

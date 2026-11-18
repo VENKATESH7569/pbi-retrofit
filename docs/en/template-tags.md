@@ -65,4 +65,4 @@ A visual that takes a fraction `f` of a row is `f × (full width + gap) − gap`
 - **Links in decorative buttons** that point to template pages or bookmarks are removed.
 - **Images** in the header (logos) come from the template's `StaticResources`, which replace the
   report's. Custom visual packages of the report are kept.
-- A sample of a complete tagged template is in `examples/template-aurora`.
+- Two complete tagged templates are in `examples/template-aurora` and `examples/template-boreal`.

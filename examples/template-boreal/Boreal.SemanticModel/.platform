@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Boreal"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "31d24e40-8a0c-5f83-a6ab-744d57fd2240"
+  }
+}

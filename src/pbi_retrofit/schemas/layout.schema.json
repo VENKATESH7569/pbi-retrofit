@@ -207,6 +207,13 @@
           "note": {
             "type": "string"
           },
+          "body": {
+            "enum": [
+              "rows",
+              "keep"
+            ],
+            "description": "rows: KPIs and rows of charts (default). keep: the page body keeps its original composition below the template header and filter bar"
+          },
           "filters": {
             "type": "object",
             "additionalProperties": false,

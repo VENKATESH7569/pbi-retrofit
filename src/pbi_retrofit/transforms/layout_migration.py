@@ -35,6 +35,7 @@ CHART_STYLE = {
 }
 TABLE_STYLE_KEYS = ("columnHeaders", "values", "rowHeaders", "grid", "total", "subTotals", "columnTotal", "rowTotal")
 VCO_STYLE_KEYS = ("background", "border", "dropShadow", "visualHeader", "padding")
+KEEP_MAX_SCALE = 1.25   # a kept body grows at most this much to fill the template width
 DEFAULT_HEIGHT = {"chart": 350, "table": 450, "matrix": 450, "visual": 350, "card": 200}
 FILTER_ROLES = {"slicer", "slicer-date", "slicer-date-label", "more-filters", "less-filters", "apply-filters",
                 "last-update", "note", "more-filters-panel", "drop"}
@@ -200,6 +201,7 @@ class LayoutMigration:
         self.nav = self._navigation()
 
         listed = {project.page(pc["source"]).name: pc for pc in layout.get("pages", [])}
+        self.original_names = {n for pg in project.pages for n in pg.visuals}
         for page in project.pages:
             if page.name not in listed:
                 res.warnings.append(f"page '{page.display_name}' is not in the layout: kept unchanged")
@@ -252,9 +254,12 @@ class LayoutMigration:
         toggle = self._filters(B, page, pc, src)
         y = T.content_top()
         y = self._subtabs(B, page, y)
-        y = self._kpis(B, pc.get("kpis", []), src, y)
-        for row in pc.get("rows", []):
-            y = self._row(B, row, src, y)
+        if pc.get("body") == "keep":
+            y = self._keep_body(B, page, pc, resolve, used, y)
+        else:
+            y = self._kpis(B, pc.get("kpis", []), src, y)
+            for row in pc.get("rows", []):
+                y = self._row(B, row, src, y)
 
         dropped = [v for n, v in page.visuals.items() if n not in used and "visual" in v
                    and kind(v) in ("chart", "table", "matrix", "card", "slicer", "visual")]
@@ -291,6 +296,8 @@ class LayoutMigration:
         found: dict[tuple, list[str]] = {}
         for page in pages:
             for v in page.visuals.values():
+                if v["name"] in self.original_names:
+                    continue                                  # the report's own text box, untouched: its problem, not ours
                 short = textbox_too_short(v)
                 if not short:
                     continue
@@ -304,6 +311,67 @@ class LayoutMigration:
         for (label, need, have), pages_ in found.items():
             self.res.warnings.append(f"text box {label} is {have:g}px tall but its text needs about {need:g}px "
                                      f"(pages: {', '.join(dict.fromkeys(pages_))})")
+
+    def _keep_body(self, B: Builder, page: Page, pc: dict, resolve, used: set[str], y: float) -> float:
+        """The page body keeps its composition (grids of cards, pop-ups, stacked visuals toggled by
+        bookmarks): only the header, the filter bar and the theme come from the template. Visuals keep
+        their names, so buttons and bookmarks keep working."""
+        moved = set(used)                                    # slicers now in the filter bar
+        dropped = {resolve(d) for d in pc.get("drop", []) if self._safe(resolve, d)}
+        for name in list(dropped):
+            dropped |= {d["name"] for d in page.descendants(name)}
+        for g in (v for v in page.visuals.values() if "visualGroup" in v):
+            desc = page.descendants(g["name"])
+            lost = any(d["name"] in moved for d in desc)
+            left = any("visual" in d and kind(d) not in ("text", "shape", "image") and d["name"] not in moved | dropped
+                       for d in desc)
+            if lost and not left:                            # e.g. the old filter panel, emptied by the bar
+                dropped |= {g["name"]} | {d["name"] for d in desc}
+        kept = [v for n, v in page.visuals.items() if n not in moved | dropped]
+        if not kept:
+            return y
+        names = {v["name"] for v in kept}
+        top = [v for v in kept if v.get("parentGroupName") not in names]
+        old_w = float(page.meta.get("width") or self.W)
+        full = {v["name"] for v in top if v["position"].get("width", 0) >= 0.9 * old_w}   # tables, page-size pop-ups
+        visible = [v for v in top if not v.get("isHidden")] or top
+        boxes = [(page.absolute(v), v["position"]) for v in visible if v["name"] not in full]
+        y0 = min(page.absolute(v)[1] for v in visible)
+        if boxes:
+            x0 = min(a[0] for a, _ in boxes)
+            x1 = max(a[0] + p_.get("width", 0) for a, p_ in boxes)
+            s = min(self.FULL / max(x1 - x0, 1), KEEP_MAX_SCALE)   # the old side panel went to the bar: use the room
+            left = self.M + (self.FULL - (x1 - x0) * s) / 2
+        else:
+            x0, s, left = 0.0, self.FULL / old_w, self.M
+        k_full = self.FULL / old_w
+        root = {}
+        for v in kept:
+            r = v
+            while r.get("parentGroupName") in names:
+                r = page.visuals[r["parentGroupName"]]
+            root[v["name"]] = r["name"]
+        bottom = y
+        for v in kept:
+            nv = copy.deepcopy(v)
+            nv["$schema"] = VISUAL_SCHEMA
+            pos = nv["position"]
+            is_full = root[v["name"]] in full
+            k = k_full if is_full else s
+            if v in top:
+                ax, ay = page.absolute(v)
+                pos["x"] = round(self.M if is_full else left + (ax - x0) * s, 2)
+                pos["y"] = round(max(0.0, y + (ay - y0) * s), 2)
+                nv.pop("parentGroupName", None)
+            else:
+                pos["x"], pos["y"] = round(pos.get("x", 0) * k, 2), round(pos.get("y", 0) * k, 2)
+            pos["width"], pos["height"] = round(pos.get("width", 0) * k, 2), round(pos.get("height", 0) * k, 2)
+            if v in top and not v.get("isHidden"):
+                bottom = max(bottom, pos["y"] + pos["height"])
+            B.visuals[nv["name"]] = nv
+        used |= names
+        self.res.changes.append(f"page '{page.display_name}': body kept as designed ({len(kept)} elements)")
+        return bottom + self.G
 
     @staticmethod
     def _safe(resolve, ref) -> bool:
@@ -410,7 +478,13 @@ class LayoutMigration:
         T = self.T
         cfg = self.report_cfg.get("subtabs", {})
         w, h, gap = cfg.get("width", 160), cfg.get("height", 32), 10
-        g = B.group("Subtabs", "subtabs", self.M, y, len(pages) * w + (len(pages) - 1) * gap, h, z=4500)
+        n = len(pages)
+        if n * w + (n - 1) * gap > self.FULL:                # a row wider than the page would stretch the canvas
+            w = (self.FULL - (n - 1) * gap) / n
+            msg = f"{n} sub-tabs do not fit at the template width: sub-tab width reduced to {round(w)}"
+            if msg not in self.res.warnings:
+                self.res.warnings.append(msg)
+        g = B.group("Subtabs", "subtabs", self.M, y, n * w + (n - 1) * gap, h, z=4500)
         page_bg = color_value((T.page.meta.get("objects", {}).get("background") or [{}])[0].get("properties", {}).get("color"))
         for i, (name, label) in enumerate(pages):
             active = name == page.name

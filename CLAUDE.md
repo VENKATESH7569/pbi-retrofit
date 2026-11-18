@@ -51,7 +51,7 @@ the page heights in `test_golden_layout`.
 
 Desktop runs on the maintainer's Windows machine. Rendering can only be checked from the PDFs
 they export. Size estimates (the constants in `src/pbi_retrofit/core/fit.py`, text box heights in
-the Aurora template) are calibrated from those PDFs; say so when a fix depends on them.
+the Aurora and Boreal templates) are calibrated from those PDFs; say so when a fix depends on them.
 
 Diagnosing a real report: run `inventory` and `migrate` into a separate work folder outside the
 repository, compare the original and migrated `visual.json` files, fix the engine generically, then

@@ -66,4 +66,4 @@ trocados no layout (`grid:`).
 - **Links em botões decorativos** que apontam para páginas ou bookmarks do modelo são removidos.
 - **Imagens** do cabeçalho (logos) vêm dos `StaticResources` do modelo, que substituem os do
   relatório. Os pacotes de visuais personalizados do relatório são mantidos.
-- Um modelo completo e marcado está em `examples/template-aurora`.
+- Dois modelos completos e marcados estão em `examples/template-aurora` e `examples/template-boreal`.

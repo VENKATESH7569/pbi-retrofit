@@ -77,6 +77,7 @@ pages:
 | `source` | The page in the original report |
 | `tab` | Tab text, or `false` for a page reached only by links |
 | `note` | Overrides `report.note` on this page |
+| `body` | `rows` (default): KPI row and rows of charts. `keep`: the body keeps its original composition (see below) |
 | `filters.main` | Slicers spread across the template slicer area, left to right |
 | `filters.right` | The slicer placed where the template has `[slicer-date]`. A list slicer is also accepted |
 | `filters.more` | Slicers placed in the extra filters panel, opened by `[more-filters]` |
@@ -92,6 +93,19 @@ Row items:
 - `title`: replaces the visual title.
 - `as`: `donut` or `pie`, to override `pieToDonut` for one chart.
 - `note`: `false` to leave out the `[table-note]` under a table.
+
+## Hand-made pages (`body: keep`)
+
+Some pages are drawn by hand rather than laid out in rows: a grid of cards with text boxes as labels, a flow of
+status cards with buttons that open pop-ups, several tables stacked in one place and switched by
+bookmarks. Moving them into rows would break them. With `body: keep` the template changes the
+header, tabs, filter bar and theme, and the body below keeps its composition: positions, hidden
+pop-ups, buttons and bookmarks keep working. The body is moved under the filter bar and fitted to
+the template width (it grows at most 1.25 times, for example when an old side panel of slicers went
+to the filter bar). `kpis` and `rows` are ignored; `drop` lists the old header and background.
+
+The layout draft proposes `body: keep` when a page has many cards that are not KPIs, data visuals
+stacked on top of each other, or several buttons that open bookmarks.
 
 ## What happens to visuals not listed
 

@@ -49,8 +49,10 @@ A partir de um clone: `pip install -e ".[dev]"`.
 
 ## Começo rápido com os exemplos (5 minutos)
 
-O repositório traz um modelo fictício (`examples/template-aurora`) e um relatório de vendas no
-estilo antigo, com dados sintéticos (`examples/report-sales`).
+O repositório traz dois modelos fictícios (`examples/template-aurora`, cabeçalho escuro; e
+`examples/template-boreal`, cabeçalho claro, 3 filtros, 1366 px de largura) e um relatório de
+vendas no estilo antigo, com dados sintéticos (`examples/report-sales`). Troque `template-aurora`
+por `template-boreal` abaixo para ver o mesmo relatório no outro visual.
 
 ```bash
 cd examples

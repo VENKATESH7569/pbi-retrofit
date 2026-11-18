@@ -48,8 +48,10 @@ From a clone: `pip install -e ".[dev]"`.
 
 ## Quick start with the examples (5 minutes)
 
-The repository ships a fictitious template (`examples/template-aurora`) and an old-style sales
-report with synthetic data (`examples/report-sales`).
+The repository ships two fictitious templates (`examples/template-aurora`, dark header; and
+`examples/template-boreal`, light header, 3 filter slots, 1366 px wide) and an old-style sales
+report with synthetic data (`examples/report-sales`). Swap `template-aurora` for `template-boreal`
+below to see the same report in the other design.
 
 ```bash
 cd examples

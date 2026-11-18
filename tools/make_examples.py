@@ -463,6 +463,112 @@ def make_template():
                   images={"aurora-logo.png": png(64, 64, aurora_logo)})
 
 
+# ---------------------------------------------------------------- Boreal template
+# A second, deliberately different template: light header with an accent line, pill tabs, 3 slicer
+# slots, other margins and gaps, and a 1366 px wide page. It checks that nothing in the engine
+# depends on Aurora's geometry.
+PINE, AMBER, MIST, PAPER, SLATE, STONE, LINE = "#1B7F6B", "#E0A526", "#F3F6F4", "#FFFFFF", "#20323A", "#66736F", "#DDE3DC"
+BOREAL_THEME = {
+    "name": "Boreal",
+    "dataColors": [PINE, AMBER, "#3E6FB0", "#C8553D", "#6B9E3A", "#8E6BB8", SLATE, "#9AA5A0"],
+    "background": PAPER, "foreground": SLATE, "tableAccent": PINE,
+    "textClasses": {"label": {"fontFace": "Segoe UI", "color": SLATE}, "title": {"fontFace": "Segoe UI Semibold", "color": SLATE}},
+}
+
+
+def boreal_logo(x, y):
+    """Two green peaks on a transparent background."""
+    def peak(cx, h):
+        return y >= 56 - h + abs(x - cx) * 1.1 and y <= 56
+    if peak(24, 40) or peak(42, 30):
+        shade = 0.85 if peak(42, 30) and not peak(24, 40) else 1.0
+        return (int(27 * shade), int(127 * shade), int(107 * shade), 255)
+    return (0, 0, 0, 0)
+
+
+def make_template_boreal():
+    W = 1366
+    p = Page("boreal-main", "Template", width=W, background=MIST, height=780)
+    # header: white, accent line at the bottom
+    p.add("header", box=(0, 0, W, 64), group="Header [header]", z=8000)
+    p.add("header-bg", shape(PAPER), (0, 0, W, 64), parent="header", z=0)
+    p.add("header-line", shape(PINE), (0, 61, W, 3), parent="header", z=10)
+    p.add("logo", image("boreal-logo.png"), (32, 12, 40, 40), parent="header", z=100)
+    p.add("title", textbox("Report title", 16, SLATE, True, tag="title"), (84, 7, 460, 50), parent="header", z=200)
+    p.add("tab-active", button("Page 1", PINE, "#FFFFFF", tag="tab-active", radius=16), (930, 16, 120, 32),
+          parent="header", z=300)
+    p.add("tab", button("Page 2", PAPER, SLATE, tag="tab", radius=16, line=LINE), (1062, 16, 120, 32),
+          parent="header", z=400)
+    p.add("tab-3", button("Page 3", PAPER, SLATE, tag="tab", radius=16, line=LINE), (1194, 16, 120, 32),
+          parent="header", z=500)
+    # filter bar: three slicer slots, buttons in the middle, date on the right
+    p.add("filter-bar", box=(0, 64, W, 112), group="Filters [filter-bar]", z=7000)
+    p.add("fb-bg", shape(MIST), (0, 64, W, 112), parent="filter-bar", z=0)
+    for i in range(3):
+        p.add(f"slicer-{i}", slicer("Sample", "Category", f"Filter {i + 1}", tag="slicer", fg=SLATE),
+              (32 + i * 246, 78, 230, 56), parent="filter-bar", z=1000 + i)
+    p.add("more", button("+ More filters", PAPER, PINE, tag="more-filters", line=PINE), (800, 80, 132, 28),
+          parent="filter-bar", z=2000)
+    p.add("less", button("- Fewer filters", PINE, "#FFFFFF", tag="less-filters"), (800, 80, 132, 28),
+          parent="filter-bar", z=2100, hidden=True)
+    p.add("apply", button("Apply filters", AMBER, SLATE, tag="apply-filters"), (800, 114, 132, 28),
+          parent="filter-bar", z=2200)
+    p.add("date-label", textbox("Period", 11, SLATE, tag="slicer-date-label"), (1074, 66, 260, 38),
+          parent="filter-bar", z=2300)
+    p.add("date", slicer("Sample", "Date", "Date", mode="Between", tag="slicer-date", header_show=False, fg=SLATE),
+          (1074, 102, 260, 40), parent="filter-bar", z=2400)
+    p.add("note", textbox("Figures refreshed nightly.", 9, STONE, tag="note"), (32, 142, 520, 34),
+          parent="filter-bar", z=2500)
+    p.add("last", textbox("Updated 01/01/2026", 9, STONE, tag="last-update", align="right"), (1074, 142, 260, 34),
+          parent="filter-bar", z=2600)
+    # extra filters panel
+    p.add("panel", box=(0, 176, W, 88), group="More filters [more-filters-panel]", z=6000, hidden=True)
+    p.add("panel-bg", shape(PAPER, line=LINE), (0, 176, W, 88), parent="panel", z=0)
+    p.add("panel-slicer", slicer("Sample", "Category", "Extra filter", tag="slicer", fg=SLATE), (32, 192, 200, 56),
+          parent="panel", z=100)
+    # KPI row: margin 32, gap 16
+    w = (W - 64 - 2 * 16) / 3
+    for i in range(3):
+        p.add(f"kpi-bg-{i}", shape(PAPER, 6, tag="kpi-bg", line=LINE), (32 + i * (w + 16), 196, w, 104), z=2000 + i)
+    p.add("kpi-card", card_visual("Sample", ["Total"], "KPI title", tag="kpi-card", fg=PINE), (48, 204, w - 32, 88), z=5000)
+    # containers with a sample chart and table
+    cw = (W - 64 - 16) / 2
+    p.add("ct-1", shape(PAPER, 6, tag="container", line=LINE), (32, 316, cw, 400), z=1000)
+    p.add("ct-2", shape(PAPER, 6, tag="container", line=LINE), (48 + cw, 316, cw, 400), z=1001)
+    axis = {"fontSize": D(10), "labelColor": C(STONE), "showAxisTitle": B(False), "gridlineShow": B(False)}
+    p.add("chart", chart("clusteredColumnChart", col("Sample", "Category"), [meas("Sample", "Total")], "Chart title",
+                         tag="chart", fill=C(PINE),
+                         style={"categoryAxis": [{"properties": dict(axis)}],
+                                "valueAxis": [{"properties": dict(axis, show=B(False))}],
+                                "labels": [{"properties": {"show": B(True), "fontSize": D(9), "color": C(SLATE)}}],
+                                "legend": [{"properties": {"fontSize": D(10), "labelColor": C(STONE),
+                                                           "position": S("TopLeft")}}]},
+                         extra_vco={"background": [{"properties": {"show": B(False)}}],
+                                    "border": [{"properties": {"show": B(False)}}],
+                                    "padding": [{"properties": {"top": D(0), "bottom": D(0), "left": D(0), "right": D(0)}}]}),
+          (52, 336, cw - 40, 360), z=3000)
+    p.add("table", table([col("Sample", "Category"), meas("Sample", "Total")], "Table title", tag="table",
+                         style={"columnHeaders": [{"properties": {"fontColor": C("#FFFFFF"), "backColor": C(PINE),
+                                                                   "fontSize": D(10), "bold": B(True)}}],
+                                "values": [{"properties": {"fontColor": C(SLATE), "fontSize": D(10),
+                                                           "backColorSecondary": C(MIST)}}],
+                                "grid": [{"properties": {"gridHorizontal": B(True), "gridHorizontalColor": C(LINE)}}],
+                                "total": [{"properties": {"fontColor": C(PINE), "bold": B(True)}}]},
+                         extra_vco={"background": [{"properties": {"show": B(False)}}],
+                                    "border": [{"properties": {"show": B(False)}}]}),
+          (68 + cw, 336, cw - 40, 320), z=3001)
+    p.add("table-note", textbox("Hover a row for details.", 9, STONE, tag="table-note"), (68 + cw, 672, cw - 40, 34),
+          z=3002)
+    p.add("sample-note", textbox("Sample text that is not copied", 9, STONE, tag="drop"), (32, 740, 400, 20), z=3003)
+
+    rng = random.Random(11)
+    rows = [(c, f"2025-{m:02d}-15", round(rng.uniform(10, 90), 2)) for c in "ABCD" for m in (1, 6, 12)]
+    sample = tmdl_table("Sample", [("Category", "string", None), ("Date", "dateTime", "Short Date"),
+                                   ("Value", "double", "#,0.00")], rows, [("Total", "SUM(Sample[Value])", "#,0")])
+    write_project(EX / "template-boreal", "Boreal", [p], BOREAL_THEME, "Boreal.json", {"Sample": sample},
+                  images={"boreal-logo.png": png(64, 64, boreal_logo)})
+
+
 # ---------------------------------------------------------------- old sales report
 CLASSIC_THEME = {"name": "Classic", "dataColors": ["#118DFF", "#12239E", "#E66C37", "#6B007B", "#E044A7", "#744EC2",
                                                     "#D9B300", "#D64550"], "background": "#FFFFFF", "foreground": "#252423"}
@@ -554,5 +660,6 @@ def make_report():
 
 if __name__ == "__main__":
     make_template()
+    make_template_boreal()
     make_report()
     print("examples written to", EX)

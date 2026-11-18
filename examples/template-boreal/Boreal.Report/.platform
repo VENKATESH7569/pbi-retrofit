@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Boreal"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0bb9f1c5-3509-53b4-bc90-59b3da2158b1"
+  }
+}

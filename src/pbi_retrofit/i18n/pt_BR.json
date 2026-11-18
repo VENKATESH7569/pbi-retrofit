@@ -12,7 +12,7 @@
   "validate.schemas": "Schemas oficiais: {files} arquivos verificados, {errors} erros.",
   "validate.noschemas": "Schemas oficiais não verificados (use --schemas com uma cópia local de github.com/microsoft/json-schemas).",
   "validate.refs": "Referências: {new} problemas novos, {inherited} herdados do original.",
-  "validate.nofields": "Campos não checados: o relatório não tem modelo semântico local (conexão ao vivo). Abra no Power BI Desktop para conferir os visuais.",
+  "validate.nofields": "Campos não checados: o modelo semântico não está junto do relatório (conexão ao vivo, ou modelo que não foi copiado). Abra no Power BI Desktop para conferir os visuais.",
   "validate.ok": "Validação aprovada.",
   "validate.fail": "A validação encontrou problemas.",
   "preview.ok": "Prévia gravada em {path} (um wireframe, não a renderização real).",

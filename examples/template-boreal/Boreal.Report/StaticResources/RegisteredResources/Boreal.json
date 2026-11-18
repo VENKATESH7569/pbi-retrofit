@@ -1,0 +1,26 @@
+{
+  "name": "Boreal",
+  "dataColors": [
+    "#1B7F6B",
+    "#E0A526",
+    "#3E6FB0",
+    "#C8553D",
+    "#6B9E3A",
+    "#8E6BB8",
+    "#20323A",
+    "#9AA5A0"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#20323A",
+  "tableAccent": "#1B7F6B",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#20323A"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#20323A"
+    }
+  }
+}

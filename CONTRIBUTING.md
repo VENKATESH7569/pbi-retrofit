@@ -40,6 +40,10 @@ PBI_RETROFIT_SCHEMAS=../ms-schemas pytest
 - **A test.** Prefer extending the examples (`tools/make_examples.py`) over adding fixture files.
 - **The examples still migrate with zero new problems:** `pbi-retrofit run examples/recipe.yaml --force`.
 
+**A real report showed a gap?** Rebuild the structure that broke (never its content) in
+`examples/report-hub`, the fictitious hand-made report in `tools/make_examples.py`, and add the
+check to `tests/test_hub.py`. That is how the lessons of real reports stay fixed.
+
 If you change `tools/make_examples.py`, regenerate the examples (`python tools/make_examples.py`)
 and commit them; update the golden values in `tests/test_migration.py` if page sizes change.
 
@@ -85,7 +89,8 @@ hide-visual-headers = "my_package.module:HideVisualHeaders"
 Automated tests cannot open a report. Before tagging a version, on Windows:
 
 1. `python tools/make_examples.py` and `pbi-retrofit run examples/recipe.yaml --force`.
-2. Open `examples/template-aurora/Aurora.pbip`, `examples/report-sales/Sales.pbip` and
+2. Open `examples/template-aurora/Aurora.pbip`, `examples/template-boreal/Boreal.pbip`,
+   `examples/report-sales/Sales.pbip`, `examples/report-hub/Hub.pbip` and
    `examples/out/report-sales-aurora/Sales.pbip`. No error on open.
 3. In the migrated report: tabs navigate; "More filters" opens and closes the panel; slicers
    filter; the Region slicer is synced across pages; the date slicer has no fixed date; cards show

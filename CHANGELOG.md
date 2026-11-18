@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- New command `audit`: points out problems in a report without changing anything (broken
+  references; text that does not fit, one-value cards showing their name twice, visuals crossing
+  the page edge, hidden slicers that still filter, orphan bookmarks; covered visuals, hand-made
+  pages, content that depends on the theme). Text or `--json`; exit code 1 on problems.
+- New fictitious example `examples/report-hub`, a report drawn by hand that holds every structure a
+  real report broke so far; `tests/test_hub.py` keeps the layout draft and the migration of it right.
+- Layout draft: slicers inside a hidden group count as hidden; buttons that switch data visuals
+  through bookmarks are never taken for the old header; the old header is the band at the top of
+  the page, not everything above the first chart.
+- A hidden slicer header no longer wins over the visible label above the slicer.
+- Text height estimate: trailing empty paragraphs are not lines, unsized runs follow their
+  paragraph, field values count as short text. Multi-value cards are not reported for showing a
+  title and labels.
+
 ## 0.1.0 (unreleased)
 
 - First version: `inspect-template`, `inventory` (with `--anonymize`), `migrate`, `validate`,

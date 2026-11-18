@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Hide filters",
+  "name": "ccb6c5d16388cfb0f859",
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "8f9b4250b79bc1662d47",
+    "sections": {
+      "8f9b4250b79bc1662d47": {
+        "visualContainers": {
+          "cc6a126929d99aff7c8c": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "a6c137562dbbe65f143c": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "dd466a5470e6e224d225": {
+            "isHidden": true
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "cc6a126929d99aff7c8c",
+      "a6c137562dbbe65f143c",
+      "dd466a5470e6e224d225"
+    ],
+    "suppressData": true
+  }
+}

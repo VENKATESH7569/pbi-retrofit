@@ -202,8 +202,8 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
         slicers = [v for v in vs if kind(v) == "slicer" and v not in bad]
         dates = [v for v in slicers if is_date_slicer(v, model)]
         others = [v for v in slicers if not is_date_slicer(v, model)]
-        others = [v for v in others if not v.get("isHidden")] + [v for v in others if v.get("isHidden")]
-        shown = sum(1 for v in others if not v.get("isHidden"))
+        others = [v for v in others if not _is_hidden(page, v)] + [v for v in others if _is_hidden(page, v)]
+        shown = sum(1 for v in others if not _is_hidden(page, v))
         right = dates[0] if dates else (others.pop(4) if len(others) > 4 else None)
         n_main = min(4, shown) if shown else min(4, len(others))
         main, more = others[:n_main], others[n_main:] + dates[1:]
@@ -225,7 +225,7 @@ def draft_layout(project: Project, anonymize: bool = False, lang: str = "en") ->
             L.append(f"      main: [{', '.join(alias[v['name']] for v in main)}]")
             L.append(f"      right: {alias[right['name']] if right else 'null'}")
             L.append(f"      more: [{', '.join(alias[v['name']] for v in more)}]")
-            drops = _keep_drops(page, vs)
+            drops = _keep_drops(page, vs, project.bookmarks)
             L.append(c("    drop:                     # old header and page background",
                        "    drop:                     # cabeçalho antigo e fundo da página"))
             if drops:
@@ -303,6 +303,9 @@ GRID_CARDS = 8            # this many cards (not KPIs) means a hand-made grid of
 STACKED = 3               # this many data visuals on top of each other means views toggled by bookmarks
 BOOKMARK_BUTTONS = 4      # this many buttons opening bookmarks means pop-ups or toggled views
 DECORATION = ("shape", "image")
+HEADER_START = 40         # the old header band starts with elements this close to the top
+HEADER_MAX = 120          # ... that are not taller than this
+HEADER_ITEM = 60          # and grows with low elements that touch it
 
 
 def _area(page, v):
@@ -345,18 +348,55 @@ def _decorative(page, v) -> bool:
     return kind(v) in DECORATION
 
 
-def _keep_drops(page, vs) -> list:
-    """For a kept body: the old header (above the content) and visible full-page backgrounds.
-    Hidden elements stay: they are pop-ups opened by buttons."""
+def _is_hidden(page, v) -> bool:
+    """Hidden itself or inside a hidden group (an old filter panel behind a button)."""
+    seen = set()
+    while v and v["name"] not in seen:
+        if v.get("isHidden"):
+            return True
+        seen.add(v["name"])
+        v = page.visuals.get(v.get("parentGroupName"))
+    return False
+
+
+def _toggles_data(page, v, bookmarks) -> bool:
+    """A button whose bookmark shows or hides data visuals of the page (views switched by buttons)."""
+    link = (v.get("visual", {}).get("visualContainerObjects", {}).get("visualLink") or [{}])[0].get("properties", {})
+    if literal_value(link.get("type")) != "Bookmark":
+        return False
+    b = bookmarks.get(literal_value(link.get("bookmark")) or "")
+    if not b:
+        return False
+    names = set(b.get("options", {}).get("targetVisualNames") or [])
+    for sec in b.get("explorationState", {}).get("sections", {}).values():
+        names |= set(sec.get("visualContainers", {})) | set(sec.get("visualContainerGroups", {}))
+    for n in names:
+        o = page.visuals.get(n)
+        if o and any(kind(t) in ("chart", "table", "matrix", "card", "visual")
+                     for t in [o] + (page.descendants(n) if "visualGroup" in o else [])):
+            return True
+    return False
+
+
+def _keep_drops(page, vs, bookmarks) -> list:
+    """For a kept body: the old header band at the top of the page, visible full-page backgrounds and
+    the old apply-filters button. Hidden elements stay (pop-ups), and so do buttons that switch data
+    visuals through bookmarks, even when they sit right under the header."""
     top = [v for v in vs if not v.get("parentGroupName") and not v.get("isHidden")]
     pw, ph = float(page.meta.get("width") or 1280), float(page.meta.get("height") or 720)
     backgrounds = [v for v in top if _decorative(page, v)
                    and v["position"].get("width", 0) * v["position"].get("height", 0) >= 0.8 * pw * ph]
-    content = [v for v in top if v not in backgrounds and kind(v) not in ("text", "button", "image", "shape", "slicer")
-               and v.get("visual", {}).get("visualType") not in NAVIGATORS
-               and not (kind(v) == "card" and v["position"].get("height", 0) < 50)]   # small cards: "updated on"
-    content_top = min((page.absolute(v)[1] for v in content), default=0)
-    header = [v for v in top if v not in backgrounds and kind(v) != "slicer" and _area(page, v)[3] <= content_top + 4]
+    cands = [v for v in top if v not in backgrounds and kind(v) != "slicer" and not _toggles_data(page, v, bookmarks)]
+    band = max((_area(page, v)[3] for v in cands if page.absolute(v)[1] < HEADER_START
+                and v["position"].get("height", 0) <= HEADER_MAX), default=0)
+    grown = True
+    while grown:                      # low elements touching the band belong to it (navigators, "updated on")
+        grown = False
+        for v in cands:
+            x0, y0, x1, y1 = _area(page, v)
+            if y0 < band < y1 and y1 - y0 <= HEADER_ITEM:
+                band, grown = y1, True
+    header = [v for v in cands if _area(page, v)[3] <= band + 2]
     apply = [v for v in top if v not in header and "'ApplyAllSlicers'" in
              json.dumps(v.get("visual", {}).get("visualContainerObjects", {}).get("visualLink", []))]
     return backgrounds + header + apply     # the template has its own apply-filters button

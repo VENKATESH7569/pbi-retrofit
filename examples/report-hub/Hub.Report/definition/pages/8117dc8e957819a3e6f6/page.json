@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "8117dc8e957819a3e6f6",
+  "displayName": "Grid",
+  "displayOption": "FitToWidth",
+  "height": 720,
+  "width": 1280,
+  "visibility": "HiddenInViewMode"
+}

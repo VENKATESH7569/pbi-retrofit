@@ -115,6 +115,40 @@ def cmd_migrate(a, lang):
     return 0
 
 
+def audit_text(lang: str, project_name: str, findings) -> list[str]:
+    from .audit import LEVELS
+    counts = {lv: sum(1 for f in findings if f.level == lv) for lv in LEVELS}
+    lines = [t(lang, "audit.summary", name=project_name, **counts)]
+    if not findings:
+        return lines + ["", t(lang, "audit.clean")]
+    for lv in LEVELS:
+        items = [f for f in findings if f.level == lv]
+        if not items:
+            continue
+        lines += ["", t(lang, f"audit.{lv}")]
+        for f in items:
+            detail = dict(f.detail or {})
+            if "reasons" in detail:
+                detail["reasons"] = ", ".join(t(lang, f"audit.reason.{r}") for r in detail["reasons"])
+            where = " / ".join(x for x in (f.page, f.visual) if x)
+            lines.append(f"  - {where + ': ' if where else ''}{t(lang, 'audit.' + f.code, **detail)}")
+    return lines
+
+
+def cmd_audit(a, lang):
+    from .audit import as_dicts, audit
+    project = Project.open(a.report)
+    findings = audit(project)
+    if a.json:
+        print(json.dumps(as_dicts(findings), ensure_ascii=False, indent=2))
+    else:
+        lines = audit_text(lang, project.display_name, findings)
+        print("\n".join(lines))
+        if a.output:
+            Path(a.output).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return 1 if any(f.level == "problem" for f in findings) else 0
+
+
 def cmd_validate(a, lang):
     from .validate import validate
     v = validate(a.path, original=a.original, schema_root=a.schemas)
@@ -233,6 +267,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--force", action="store_true", help="replace the output folder if it is not empty")
     s.add_argument("--dry-run", action="store_true")
     s.set_defaults(fn=cmd_migrate)
+
+    s = sub.add_parser("audit", help="point out problems in a report without changing anything")
+    s.add_argument("report")
+    s.add_argument("--json", action="store_true", help="print the findings as JSON")
+    s.add_argument("-o", "--output", help="also write the findings to this text file")
+    s.set_defaults(fn=cmd_audit)
 
     s = sub.add_parser("validate", help="check references and, optionally, the official schemas")
     s.add_argument("path")

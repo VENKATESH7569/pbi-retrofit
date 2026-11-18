@@ -53,9 +53,10 @@ Desktop runs on the maintainer's Windows machine. Rendering can only be checked 
 they export. Size estimates (the constants in `src/pbi_retrofit/core/fit.py`, text box heights in
 the Aurora and Boreal templates) are calibrated from those PDFs; say so when a fix depends on them.
 
-Diagnosing a real report: run `inventory` and `migrate` into a separate work folder outside the
-repository, compare the original and migrated `visual.json` files, fix the engine generically, then
-add a test with fictitious data.
+Diagnosing a real report: run `audit`, `inventory` and `migrate` into a separate work folder outside
+the repository, compare the original and migrated `visual.json` files, fix the engine generically,
+then rebuild the structure that broke (never its content) in `examples/report-hub` and check it in
+`tests/test_hub.py`.
 
 ## Git
 
@@ -66,7 +67,7 @@ add a test with fictitious data.
 
 ## Where things stand
 
-Version 0.1.0, not released. Next, in order: confirm the latest fixes in Power BI Desktop, then
-v0.2 with an `audit` transformation (only reports problems; reuse `core/fit.py` and `validate`),
-publishing on PyPI (the name `pbi-retrofit` was free in Nov 2026), a local MCP server and
-`theme-swap`. Make the repository public once the README reads well to outsiders.
+Version 0.2.0, not released (0.1.0 never was either). Done in 0.2: `audit`, `examples/report-hub`,
+`body: keep`, the Boreal template. Next, in order: open the new examples in Power BI Desktop
+(`Hub.pbip`, `Boreal.pbip`), publish on PyPI (the name `pbi-retrofit` was free in Nov 2026), a local
+MCP server and `theme-swap`. Make the repository public once the README reads well to outsiders.

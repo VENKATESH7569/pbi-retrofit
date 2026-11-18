@@ -50,6 +50,37 @@ def as_literal(prop: str, value) -> dict | None:
     return None
 
 
+def pending(project: Project):
+    """(page, visual, object, {property: literal}) the old themes decide and the visual does not set."""
+    defaults = theme_defaults(project)
+    if not defaults:
+        return
+    for page in project.pages:
+        for v in page.visuals.values():
+            vis = v.get("visual")
+            if not vis:
+                continue
+            wanted: dict[str, dict] = {}
+            for vt in ("*", vis.get("visualType")):
+                for obj, props in defaults.get(vt, {}).items():
+                    wanted.setdefault(obj, {}).update(props)
+            objs = vis.get("objects", {})
+            for obj, props in wanted.items():
+                if obj == "value" and vis.get("visualType") != "cardVisual":
+                    continue
+                if obj == "labels" and obj not in objs and vis.get("visualType") in ("cardVisual", "card"):
+                    continue
+                sel = {"id": "default"} if obj == "value" else None
+                current = {}
+                for e in objs.get(obj, []):
+                    if e.get("selector") == sel or (sel is None and "selector" not in e):
+                        current.update(e.get("properties", {}))
+                add = {k: as_literal(k, val) for k, val in props.items() if k not in current}
+                add = {k: val for k, val in add.items() if val is not None}
+                if add:
+                    yield page, v, obj, add
+
+
 class FreezeThemeDefaults:
     name = "freeze-theme-defaults"
 
@@ -65,36 +96,12 @@ class FreezeThemeDefaults:
 
     def _run(self, project: Project, write: bool) -> Result:
         res = Result(self.name)
-        defaults = theme_defaults(project)
-        if not defaults:
-            return res
-        total = 0
-        for page in project.pages:
-            for v in page.visuals.values():
-                vis = v.get("visual")
-                if not vis:
-                    continue
-                wanted: dict[str, dict] = {}
-                for vt in ("*", vis.get("visualType")):
-                    for obj, props in defaults.get(vt, {}).items():
-                        wanted.setdefault(obj, {}).update(props)
-                objs = vis.get("objects", {})
-                for obj, props in wanted.items():
-                    if obj == "value" and vis.get("visualType") != "cardVisual":
-                        continue
-                    if obj == "labels" and obj not in objs and vis.get("visualType") in ("cardVisual", "card"):
-                        continue
-                    sel = {"id": "default"} if obj == "value" else None
-                    current = {}
-                    for e in objs.get(obj, []):
-                        if e.get("selector") == sel or (sel is None and "selector" not in e):
-                            current.update(e.get("properties", {}))
-                    add = {k: as_literal(k, val) for k, val in props.items() if k not in current}
-                    add = {k: val for k, val in add.items() if val is not None}
-                    if add:
-                        total += 1
-                        if write:
-                            set_props(vis.setdefault("objects", {}), obj, add, sel)
-        if total:
-            res.changes.append(f"{total} visuals: content defaults of the old theme written into the visual")
+        touched = set()
+        for page, v, obj, add in list(pending(project)):
+            touched.add((page.name, v["name"]))
+            if write:
+                sel = {"id": "default"} if obj == "value" else None
+                set_props(v["visual"].setdefault("objects", {}), obj, add, sel)
+        if touched:
+            res.changes.append(f"{len(touched)} visuals: content defaults of the old theme written into the visual")
         return res

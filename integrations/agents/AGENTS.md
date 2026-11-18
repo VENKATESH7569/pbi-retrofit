@@ -22,6 +22,7 @@ migration and validates it. The tool has no network code and never reads data.
 ## Commands
 
 ```bash
+pbi-retrofit audit ./Report                                         # problems, nothing changed
 pbi-retrofit inspect-template ./Template                           # tags found and missing
 pbi-retrofit inventory ./Report --layout layout.yaml [--anonymize] # inventory + layout draft
 pbi-retrofit migrate --template ./Template --report ./Report --layout layout.yaml --out ./Report-new [--dry-run]
@@ -39,6 +40,8 @@ Reference: `docs/en/layout.md`.
 - `rows`: lists of `{visual, width, height}`; widths in a row add up to 1; tables get their own
   row with `height: 450` or more.
 - `drop`: old titles, decorative shapes, visuals listed in `problems`.
+- `body: keep`: for pages drawn by hand (grids of cards, pop-ups, stacked visuals switched by
+  bookmarks). The draft proposes it; the body keeps its composition under the template header.
 
 ## Done when
 

@@ -1,0 +1,351 @@
+table Work
+	lineageTag: a88bbeed-1fce-53ac-a8a4-4683d4a21990
+
+	measure Orders = COUNTROWS(Work)
+		formatString: #,0
+		lineageTag: d49128de-3ba1-5911-817d-04c9b64fa059
+
+	measure Open = CALCULATE(COUNTROWS(Work), Work[Status] <> "Closed")
+		formatString: #,0
+		lineageTag: 2aeb8f91-4b41-5628-896b-cbf6c252c623
+
+	measure Closed = CALCULATE(COUNTROWS(Work), Work[Status] = "Closed")
+		formatString: #,0
+		lineageTag: 4e4fbfe4-0b18-546a-b568-c4733fa7d3fa
+
+	measure 'Closed %' = DIVIDE([Closed], [Orders])
+		formatString: 0.0%
+		lineageTag: 5f0cb404-374e-5529-b7b6-cc1ae0c69b89
+
+	measure Hours = SUM(Work[Hours])
+		formatString: #,0.0
+		lineageTag: 2d11f873-70a9-5126-a653-26be9d3350a3
+
+	measure 'Last Date' = MAX(Work[Date])
+		formatString: dd/MM/yyyy
+		lineageTag: d68d4aa6-55ba-5b1f-83d3-0d43817f9246
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d553b2e9-e01b-50a6-ada1-903a38b4654e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 5aa787ac-1a6e-54e8-8d62-ee6a4c977209
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Site
+		dataType: string
+		lineageTag: 6c7e6e46-0c0a-5966-a0cf-47128f190eb9
+		summarizeBy: none
+		sourceColumn: Site
+
+		annotation SummarizationSetBy = Automatic
+
+	column Team
+		dataType: string
+		lineageTag: 600798b3-ba2e-53a0-88d4-a6b827279203
+		summarizeBy: none
+		sourceColumn: Team
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: f3f9d766-b0e7-514f-968c-b22573da3e04
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Priority
+		dataType: string
+		lineageTag: dca705a2-5c5e-5c88-a19d-5911f133a30c
+		summarizeBy: none
+		sourceColumn: Priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 2e381134-ac46-52be-a905-e17df67bf51b
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Owner
+		dataType: string
+		lineageTag: 1ac7a205-8c8c-5ca6-826b-c4807d418b61
+		summarizeBy: none
+		sourceColumn: Owner
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 2d11f873-70a9-5126-a653-26be9d3350a3
+		summarizeBy: sum
+		sourceColumn: Hours
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Work = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Date = date, Month = text, Site = text, Team = text, Status = text, Priority = text, Region = text, Owner = text, Hours = number], {
+						{#date(2025, 1, 25), "2025-01", "Valley", "Alpha", "Open", "Low", "Center", "Gil", 3.9},
+						{#date(2025, 2, 12), "2025-02", "Ridge", "Charlie", "In progress", "Medium", "Center", "Ana", 2.5},
+						{#date(2025, 3, 15), "2025-03", "Harbor", "Alpha", "Open", "Low", "Center", "Gil", 0.7},
+						{#date(2025, 4, 21), "2025-04", "Delta", "Bravo", "Open", "High", "North", "Julia", 3.8},
+						{#date(2025, 5, 6), "2025-05", "Ridge", "Charlie", "Closed", "Low", "Center", "Julia", 3.0},
+						{#date(2025, 6, 11), "2025-06", "Harbor", "Bravo", "In progress", "Low", "Center", "Julia", 7.6},
+						{#date(2025, 7, 22), "2025-07", "Ridge", "Alpha", "In progress", "Low", "Center", "Kai", 7.8},
+						{#date(2025, 8, 7), "2025-08", "Harbor", "Alpha", "Open", "Medium", "North", "Julia", 3.0},
+						{#date(2025, 9, 19), "2025-09", "Valley", "Charlie", "Closed", "High", "Center", "Elisa", 5.4},
+						{#date(2025, 10, 25), "2025-10", "Delta", "Charlie", "In progress", "Medium", "North", "Bruno", 6.1},
+						{#date(2025, 11, 4), "2025-11", "Delta", "Alpha", "Closed", "Low", "North", "Lia", 5.8},
+						{#date(2025, 12, 13), "2025-12", "Ridge", "Bravo", "Open", "High", "South", "Gil", 4.0},
+						{#date(2025, 1, 6), "2025-01", "Ridge", "Charlie", "Open", "High", "South", "Ana", 5.3},
+						{#date(2025, 2, 15), "2025-02", "Harbor", "Bravo", "Open", "Medium", "Center", "Davi", 0.8},
+						{#date(2025, 3, 9), "2025-03", "Delta", "Charlie", "In progress", "Medium", "Center", "Davi", 1.3},
+						{#date(2025, 4, 18), "2025-04", "Ridge", "Charlie", "In progress", "Medium", "North", "Gil", 2.0},
+						{#date(2025, 5, 1), "2025-05", "Delta", "Bravo", "Reopened", "High", "South", "Lia", 7.8},
+						{#date(2025, 6, 3), "2025-06", "Ridge", "Charlie", "Closed", "Medium", "Center", "Elisa", 7.4},
+						{#date(2025, 7, 18), "2025-07", "Harbor", "Bravo", "Open", "High", "South", "Carla", 3.5},
+						{#date(2025, 8, 18), "2025-08", "Delta", "Alpha", "In progress", "Low", "North", "Fabio", 5.6},
+						{#date(2025, 9, 18), "2025-09", "Harbor", "Alpha", "Reopened", "Medium", "South", "Elisa", 0.5},
+						{#date(2025, 10, 13), "2025-10", "Harbor", "Alpha", "Reopened", "High", "South", "Ana", 2.1},
+						{#date(2025, 11, 15), "2025-11", "Delta", "Alpha", "Reopened", "Low", "Center", "Helena", 5.9},
+						{#date(2025, 12, 18), "2025-12", "Ridge", "Charlie", "Closed", "Medium", "North", "Davi", 8.4},
+						{#date(2025, 1, 28), "2025-01", "Delta", "Bravo", "Open", "Low", "Center", "Julia", 4.2},
+						{#date(2025, 2, 22), "2025-02", "Valley", "Bravo", "Closed", "Medium", "Center", "Fabio", 1.9},
+						{#date(2025, 3, 2), "2025-03", "Delta", "Charlie", "Reopened", "Low", "Center", "Igor", 3.0},
+						{#date(2025, 4, 3), "2025-04", "Delta", "Alpha", "Closed", "High", "South", "Fabio", 1.5},
+						{#date(2025, 5, 15), "2025-05", "Harbor", "Bravo", "Reopened", "High", "North", "Elisa", 7.5},
+						{#date(2025, 6, 4), "2025-06", "Ridge", "Charlie", "Reopened", "High", "Center", "Bruno", 3.0},
+						{#date(2025, 7, 12), "2025-07", "Ridge", "Charlie", "Open", "High", "South", "Igor", 4.1},
+						{#date(2025, 8, 22), "2025-08", "Valley", "Bravo", "Open", "Low", "South", "Kai", 5.9},
+						{#date(2025, 9, 2), "2025-09", "Harbor", "Charlie", "In progress", "High", "North", "Julia", 6.6},
+						{#date(2025, 10, 24), "2025-10", "Valley", "Bravo", "Closed", "Low", "North", "Ana", 5.9},
+						{#date(2025, 11, 19), "2025-11", "Harbor", "Bravo", "Open", "High", "Center", "Bruno", 1.9},
+						{#date(2025, 12, 7), "2025-12", "Ridge", "Bravo", "Closed", "Low", "North", "Igor", 5.8},
+						{#date(2025, 1, 14), "2025-01", "Valley", "Charlie", "In progress", "Low", "South", "Lia", 3.3},
+						{#date(2025, 2, 22), "2025-02", "Ridge", "Bravo", "Reopened", "Medium", "North", "Helena", 4.1},
+						{#date(2025, 3, 24), "2025-03", "Ridge", "Charlie", "In progress", "High", "Center", "Gil", 4.3},
+						{#date(2025, 4, 2), "2025-04", "Valley", "Charlie", "Reopened", "Medium", "North", "Julia", 8.9},
+						{#date(2025, 5, 12), "2025-05", "Ridge", "Bravo", "Open", "Low", "Center", "Helena", 7.9},
+						{#date(2025, 6, 13), "2025-06", "Valley", "Charlie", "Reopened", "High", "South", "Julia", 6.2},
+						{#date(2025, 7, 27), "2025-07", "Ridge", "Bravo", "In progress", "Low", "Center", "Bruno", 4.6},
+						{#date(2025, 8, 1), "2025-08", "Delta", "Charlie", "Reopened", "Medium", "North", "Lia", 0.8},
+						{#date(2025, 9, 13), "2025-09", "Valley", "Charlie", "Closed", "Low", "North", "Carla", 5.9},
+						{#date(2025, 10, 3), "2025-10", "Delta", "Charlie", "Open", "High", "Center", "Helena", 6.7},
+						{#date(2025, 11, 21), "2025-11", "Valley", "Alpha", "Open", "Low", "South", "Davi", 5.3},
+						{#date(2025, 12, 7), "2025-12", "Valley", "Bravo", "Closed", "Low", "Center", "Gil", 4.9},
+						{#date(2025, 1, 18), "2025-01", "Valley", "Bravo", "Open", "High", "South", "Julia", 7.6},
+						{#date(2025, 2, 18), "2025-02", "Ridge", "Alpha", "In progress", "Low", "North", "Lia", 8.8},
+						{#date(2025, 3, 9), "2025-03", "Harbor", "Charlie", "Open", "High", "North", "Lia", 4.8},
+						{#date(2025, 4, 21), "2025-04", "Harbor", "Charlie", "Closed", "Medium", "South", "Julia", 4.3},
+						{#date(2025, 5, 21), "2025-05", "Harbor", "Alpha", "Open", "Low", "North", "Carla", 8.0},
+						{#date(2025, 6, 16), "2025-06", "Harbor", "Charlie", "In progress", "Medium", "North", "Julia", 7.8},
+						{#date(2025, 7, 25), "2025-07", "Harbor", "Charlie", "Reopened", "High", "South", "Ana", 1.8},
+						{#date(2025, 8, 26), "2025-08", "Harbor", "Bravo", "Reopened", "High", "Center", "Bruno", 4.6},
+						{#date(2025, 9, 10), "2025-09", "Harbor", "Alpha", "In progress", "Medium", "North", "Carla", 1.9},
+						{#date(2025, 10, 27), "2025-10", "Harbor", "Charlie", "Reopened", "Low", "North", "Carla", 5.2},
+						{#date(2025, 11, 18), "2025-11", "Ridge", "Alpha", "Closed", "Low", "South", "Bruno", 7.9},
+						{#date(2025, 12, 23), "2025-12", "Ridge", "Alpha", "Reopened", "Medium", "North", "Davi", 6.6},
+						{#date(2025, 1, 13), "2025-01", "Valley", "Alpha", "In progress", "High", "Center", "Kai", 8.5},
+						{#date(2025, 2, 15), "2025-02", "Ridge", "Alpha", "In progress", "Medium", "North", "Julia", 5.8},
+						{#date(2025, 3, 4), "2025-03", "Ridge", "Charlie", "In progress", "High", "South", "Fabio", 6.2},
+						{#date(2025, 4, 25), "2025-04", "Harbor", "Bravo", "Open", "High", "Center", "Fabio", 7.1},
+						{#date(2025, 5, 15), "2025-05", "Valley", "Bravo", "Open", "Medium", "Center", "Bruno", 4.1},
+						{#date(2025, 6, 22), "2025-06", "Delta", "Bravo", "Open", "High", "South", "Kai", 9.0},
+						{#date(2025, 7, 1), "2025-07", "Harbor", "Bravo", "In progress", "High", "South", "Kai", 7.4},
+						{#date(2025, 8, 21), "2025-08", "Valley", "Bravo", "In progress", "Medium", "Center", "Carla", 5.3},
+						{#date(2025, 9, 17), "2025-09", "Delta", "Charlie", "In progress", "Low", "Center", "Gil", 7.0},
+						{#date(2025, 10, 24), "2025-10", "Ridge", "Alpha", "Closed", "Medium", "South", "Bruno", 8.4},
+						{#date(2025, 11, 16), "2025-11", "Valley", "Charlie", "Open", "Medium", "South", "Bruno", 3.0},
+						{#date(2025, 12, 4), "2025-12", "Harbor", "Charlie", "In progress", "Medium", "Center", "Davi", 5.9},
+						{#date(2025, 1, 27), "2025-01", "Valley", "Bravo", "In progress", "High", "South", "Carla", 9.3},
+						{#date(2025, 2, 5), "2025-02", "Delta", "Charlie", "Closed", "Low", "South", "Gil", 3.6},
+						{#date(2025, 3, 18), "2025-03", "Ridge", "Charlie", "Reopened", "Low", "North", "Lia", 3.9},
+						{#date(2025, 4, 11), "2025-04", "Harbor", "Alpha", "Open", "High", "North", "Carla", 1.5},
+						{#date(2025, 5, 14), "2025-05", "Valley", "Alpha", "Closed", "High", "North", "Kai", 3.8},
+						{#date(2025, 6, 10), "2025-06", "Delta", "Charlie", "In progress", "Low", "Center", "Julia", 7.2},
+						{#date(2025, 7, 10), "2025-07", "Harbor", "Charlie", "In progress", "Low", "South", "Ana", 7.9},
+						{#date(2025, 8, 18), "2025-08", "Delta", "Charlie", "Open", "High", "Center", "Ana", 7.0},
+						{#date(2025, 9, 26), "2025-09", "Delta", "Alpha", "In progress", "Low", "South", "Davi", 6.8},
+						{#date(2025, 10, 9), "2025-10", "Ridge", "Alpha", "Closed", "Medium", "South", "Ana", 7.8},
+						{#date(2025, 11, 9), "2025-11", "Delta", "Charlie", "Reopened", "High", "South", "Gil", 4.3},
+						{#date(2025, 12, 7), "2025-12", "Harbor", "Charlie", "In progress", "Medium", "North", "Gil", 1.6},
+						{#date(2025, 1, 24), "2025-01", "Valley", "Alpha", "Closed", "High", "North", "Davi", 0.6},
+						{#date(2025, 2, 22), "2025-02", "Valley", "Charlie", "In progress", "Medium", "North", "Carla", 4.2},
+						{#date(2025, 3, 7), "2025-03", "Harbor", "Charlie", "In progress", "High", "South", "Ana", 0.5},
+						{#date(2025, 4, 12), "2025-04", "Harbor", "Charlie", "Open", "Low", "Center", "Lia", 3.4},
+						{#date(2025, 5, 16), "2025-05", "Harbor", "Alpha", "Closed", "High", "North", "Ana", 1.3},
+						{#date(2025, 6, 7), "2025-06", "Harbor", "Alpha", "In progress", "High", "North", "Lia", 8.2},
+						{#date(2025, 7, 17), "2025-07", "Valley", "Bravo", "Reopened", "Low", "South", "Ana", 8.3},
+						{#date(2025, 8, 18), "2025-08", "Ridge", "Alpha", "Closed", "Low", "South", "Helena", 8.1},
+						{#date(2025, 9, 1), "2025-09", "Delta", "Alpha", "Closed", "Low", "South", "Kai", 0.8},
+						{#date(2025, 10, 25), "2025-10", "Ridge", "Bravo", "Closed", "High", "North", "Elisa", 8.1},
+						{#date(2025, 11, 23), "2025-11", "Valley", "Charlie", "Closed", "Medium", "North", "Gil", 2.7},
+						{#date(2025, 12, 2), "2025-12", "Harbor", "Alpha", "Closed", "Medium", "South", "Julia", 3.9},
+						{#date(2025, 1, 14), "2025-01", "Ridge", "Charlie", "Open", "Low", "North", "Davi", 2.3},
+						{#date(2025, 2, 23), "2025-02", "Harbor", "Charlie", "Open", "Medium", "South", "Kai", 1.0},
+						{#date(2025, 3, 9), "2025-03", "Harbor", "Bravo", "Open", "Low", "North", "Ana", 3.6},
+						{#date(2025, 4, 6), "2025-04", "Delta", "Alpha", "Closed", "High", "North", "Fabio", 1.9},
+						{#date(2025, 5, 5), "2025-05", "Ridge", "Bravo", "Reopened", "High", "South", "Gil", 0.7},
+						{#date(2025, 6, 7), "2025-06", "Delta", "Alpha", "In progress", "Medium", "North", "Helena", 8.8},
+						{#date(2025, 7, 1), "2025-07", "Delta", "Alpha", "In progress", "Low", "Center", "Igor", 4.6},
+						{#date(2025, 8, 4), "2025-08", "Delta", "Bravo", "Reopened", "Medium", "North", "Davi", 8.2},
+						{#date(2025, 9, 6), "2025-09", "Valley", "Bravo", "In progress", "High", "Center", "Julia", 6.5},
+						{#date(2025, 10, 10), "2025-10", "Ridge", "Alpha", "Open", "High", "South", "Ana", 9.2},
+						{#date(2025, 11, 2), "2025-11", "Valley", "Alpha", "In progress", "High", "South", "Bruno", 2.3},
+						{#date(2025, 12, 17), "2025-12", "Harbor", "Bravo", "In progress", "Medium", "South", "Lia", 1.5},
+						{#date(2025, 1, 12), "2025-01", "Valley", "Alpha", "In progress", "Medium", "North", "Lia", 3.3},
+						{#date(2025, 2, 9), "2025-02", "Harbor", "Bravo", "Reopened", "High", "North", "Julia", 7.0},
+						{#date(2025, 3, 14), "2025-03", "Valley", "Charlie", "In progress", "Low", "North", "Kai", 6.0},
+						{#date(2025, 4, 13), "2025-04", "Delta", "Charlie", "Reopened", "Medium", "North", "Gil", 0.6},
+						{#date(2025, 5, 4), "2025-05", "Harbor", "Charlie", "Open", "High", "Center", "Julia", 2.2},
+						{#date(2025, 6, 28), "2025-06", "Delta", "Alpha", "Reopened", "Low", "Center", "Gil", 3.3},
+						{#date(2025, 7, 22), "2025-07", "Valley", "Bravo", "Closed", "Low", "Center", "Davi", 6.7},
+						{#date(2025, 8, 5), "2025-08", "Delta", "Bravo", "Reopened", "High", "North", "Bruno", 6.8},
+						{#date(2025, 9, 14), "2025-09", "Ridge", "Charlie", "Closed", "High", "Center", "Lia", 4.2},
+						{#date(2025, 10, 17), "2025-10", "Harbor", "Charlie", "In progress", "Low", "North", "Helena", 3.0},
+						{#date(2025, 11, 8), "2025-11", "Harbor", "Alpha", "Closed", "Medium", "North", "Lia", 5.6},
+						{#date(2025, 12, 16), "2025-12", "Valley", "Alpha", "Reopened", "High", "Center", "Helena", 4.7},
+						{#date(2025, 1, 1), "2025-01", "Ridge", "Charlie", "Reopened", "Medium", "Center", "Bruno", 1.2},
+						{#date(2025, 2, 14), "2025-02", "Ridge", "Charlie", "Open", "Medium", "South", "Ana", 7.3},
+						{#date(2025, 3, 24), "2025-03", "Harbor", "Bravo", "Open", "Low", "North", "Julia", 7.0},
+						{#date(2025, 4, 7), "2025-04", "Valley", "Alpha", "Reopened", "Low", "South", "Fabio", 9.3},
+						{#date(2025, 5, 11), "2025-05", "Ridge", "Alpha", "Closed", "Low", "North", "Davi", 3.3},
+						{#date(2025, 6, 1), "2025-06", "Delta", "Charlie", "In progress", "High", "North", "Kai", 1.6},
+						{#date(2025, 7, 27), "2025-07", "Delta", "Charlie", "In progress", "Low", "Center", "Gil", 3.2},
+						{#date(2025, 8, 22), "2025-08", "Delta", "Alpha", "Closed", "High", "South", "Ana", 6.4},
+						{#date(2025, 9, 18), "2025-09", "Valley", "Alpha", "Reopened", "Low", "Center", "Davi", 2.3},
+						{#date(2025, 10, 8), "2025-10", "Ridge", "Bravo", "Open", "Medium", "South", "Elisa", 2.9},
+						{#date(2025, 11, 25), "2025-11", "Harbor", "Alpha", "Open", "Medium", "Center", "Helena", 6.2},
+						{#date(2025, 12, 12), "2025-12", "Valley", "Charlie", "In progress", "Medium", "North", "Kai", 2.3},
+						{#date(2025, 1, 26), "2025-01", "Delta", "Bravo", "Open", "High", "South", "Gil", 4.2},
+						{#date(2025, 2, 27), "2025-02", "Harbor", "Charlie", "Reopened", "Medium", "North", "Julia", 7.6},
+						{#date(2025, 3, 5), "2025-03", "Valley", "Bravo", "Open", "High", "North", "Fabio", 3.2},
+						{#date(2025, 4, 2), "2025-04", "Delta", "Bravo", "Closed", "Medium", "North", "Lia", 4.7},
+						{#date(2025, 5, 10), "2025-05", "Ridge", "Charlie", "Closed", "High", "North", "Lia", 8.9},
+						{#date(2025, 6, 8), "2025-06", "Ridge", "Charlie", "In progress", "Low", "South", "Elisa", 4.1},
+						{#date(2025, 7, 23), "2025-07", "Delta", "Bravo", "Open", "High", "North", "Bruno", 7.4},
+						{#date(2025, 8, 11), "2025-08", "Valley", "Bravo", "In progress", "High", "Center", "Fabio", 8.5},
+						{#date(2025, 9, 15), "2025-09", "Harbor", "Alpha", "Reopened", "Low", "Center", "Lia", 7.5},
+						{#date(2025, 10, 28), "2025-10", "Ridge", "Alpha", "Reopened", "Medium", "North", "Bruno", 7.6},
+						{#date(2025, 11, 14), "2025-11", "Harbor", "Bravo", "In progress", "Medium", "South", "Elisa", 6.4},
+						{#date(2025, 12, 25), "2025-12", "Harbor", "Bravo", "Closed", "Low", "Center", "Fabio", 2.6},
+						{#date(2025, 1, 1), "2025-01", "Ridge", "Bravo", "Open", "Low", "North", "Helena", 7.4},
+						{#date(2025, 2, 2), "2025-02", "Delta", "Alpha", "In progress", "Low", "North", "Ana", 2.2},
+						{#date(2025, 3, 10), "2025-03", "Delta", "Bravo", "Closed", "Low", "South", "Julia", 4.7},
+						{#date(2025, 4, 19), "2025-04", "Delta", "Bravo", "Closed", "Medium", "Center", "Igor", 4.1},
+						{#date(2025, 5, 2), "2025-05", "Valley", "Alpha", "Closed", "Medium", "Center", "Kai", 9.4},
+						{#date(2025, 6, 24), "2025-06", "Valley", "Alpha", "Reopened", "Medium", "South", "Lia", 3.0},
+						{#date(2025, 7, 9), "2025-07", "Valley", "Charlie", "In progress", "Low", "North", "Gil", 2.1},
+						{#date(2025, 8, 26), "2025-08", "Valley", "Bravo", "In progress", "High", "Center", "Julia", 9.4},
+						{#date(2025, 9, 28), "2025-09", "Delta", "Bravo", "In progress", "Low", "Center", "Igor", 5.0},
+						{#date(2025, 10, 2), "2025-10", "Ridge", "Charlie", "Open", "High", "Center", "Helena", 8.9},
+						{#date(2025, 11, 6), "2025-11", "Delta", "Bravo", "Reopened", "High", "South", "Gil", 6.4},
+						{#date(2025, 12, 22), "2025-12", "Harbor", "Alpha", "In progress", "High", "Center", "Bruno", 4.6},
+						{#date(2025, 1, 28), "2025-01", "Harbor", "Charlie", "In progress", "Low", "South", "Elisa", 9.4},
+						{#date(2025, 2, 19), "2025-02", "Valley", "Alpha", "Closed", "Medium", "Center", "Kai", 6.6},
+						{#date(2025, 3, 24), "2025-03", "Harbor", "Alpha", "Open", "Low", "Center", "Davi", 7.4},
+						{#date(2025, 4, 6), "2025-04", "Valley", "Charlie", "Closed", "Low", "South", "Elisa", 1.2},
+						{#date(2025, 5, 1), "2025-05", "Ridge", "Charlie", "Closed", "Low", "North", "Elisa", 6.3},
+						{#date(2025, 6, 1), "2025-06", "Delta", "Alpha", "Open", "Medium", "North", "Fabio", 4.7},
+						{#date(2025, 7, 26), "2025-07", "Delta", "Charlie", "Closed", "Low", "South", "Elisa", 3.4},
+						{#date(2025, 8, 11), "2025-08", "Valley", "Bravo", "In progress", "High", "South", "Davi", 5.4},
+						{#date(2025, 9, 7), "2025-09", "Valley", "Alpha", "Reopened", "High", "North", "Davi", 1.4},
+						{#date(2025, 10, 15), "2025-10", "Ridge", "Charlie", "Reopened", "Medium", "North", "Bruno", 7.2},
+						{#date(2025, 11, 25), "2025-11", "Ridge", "Bravo", "Closed", "Low", "North", "Lia", 3.4},
+						{#date(2025, 12, 1), "2025-12", "Delta", "Bravo", "Reopened", "Low", "South", "Ana", 7.9},
+						{#date(2025, 1, 5), "2025-01", "Delta", "Alpha", "In progress", "Low", "North", "Gil", 7.6},
+						{#date(2025, 2, 20), "2025-02", "Ridge", "Bravo", "In progress", "Medium", "North", "Bruno", 6.3},
+						{#date(2025, 3, 9), "2025-03", "Ridge", "Bravo", "Reopened", "Medium", "North", "Gil", 8.6},
+						{#date(2025, 4, 10), "2025-04", "Valley", "Alpha", "Open", "High", "North", "Lia", 4.1},
+						{#date(2025, 5, 6), "2025-05", "Ridge", "Charlie", "Reopened", "Low", "Center", "Elisa", 7.8},
+						{#date(2025, 6, 20), "2025-06", "Valley", "Alpha", "Open", "High", "South", "Lia", 7.1},
+						{#date(2025, 7, 3), "2025-07", "Harbor", "Charlie", "Open", "High", "South", "Elisa", 6.7},
+						{#date(2025, 8, 20), "2025-08", "Delta", "Charlie", "In progress", "High", "South", "Carla", 2.5},
+						{#date(2025, 9, 15), "2025-09", "Harbor", "Alpha", "Open", "High", "North", "Davi", 6.6},
+						{#date(2025, 10, 17), "2025-10", "Harbor", "Alpha", "In progress", "High", "Center", "Lia", 1.9},
+						{#date(2025, 11, 23), "2025-11", "Delta", "Alpha", "Closed", "Medium", "North", "Ana", 1.8},
+						{#date(2025, 12, 25), "2025-12", "Valley", "Charlie", "Closed", "Medium", "South", "Helena", 4.3},
+						{#date(2025, 1, 11), "2025-01", "Ridge", "Charlie", "Reopened", "Medium", "South", "Igor", 4.9},
+						{#date(2025, 2, 10), "2025-02", "Ridge", "Bravo", "Reopened", "Low", "South", "Fabio", 5.3},
+						{#date(2025, 3, 11), "2025-03", "Valley", "Alpha", "Reopened", "Medium", "Center", "Gil", 8.7},
+						{#date(2025, 4, 8), "2025-04", "Valley", "Alpha", "Reopened", "High", "South", "Bruno", 8.2},
+						{#date(2025, 5, 23), "2025-05", "Harbor", "Alpha", "Open", "Medium", "South", "Fabio", 8.2},
+						{#date(2025, 6, 15), "2025-06", "Valley", "Charlie", "Open", "Low", "Center", "Helena", 0.7},
+						{#date(2025, 7, 17), "2025-07", "Ridge", "Alpha", "In progress", "High", "North", "Davi", 1.2},
+						{#date(2025, 8, 1), "2025-08", "Valley", "Bravo", "Open", "Low", "South", "Helena", 3.4},
+						{#date(2025, 9, 17), "2025-09", "Valley", "Alpha", "Reopened", "Low", "Center", "Bruno", 5.5},
+						{#date(2025, 10, 3), "2025-10", "Harbor", "Alpha", "Open", "Low", "South", "Igor", 1.9},
+						{#date(2025, 11, 13), "2025-11", "Valley", "Bravo", "Reopened", "Low", "South", "Julia", 4.4},
+						{#date(2025, 12, 27), "2025-12", "Valley", "Alpha", "Closed", "High", "North", "Julia", 4.9},
+						{#date(2025, 1, 26), "2025-01", "Delta", "Charlie", "Open", "High", "North", "Lia", 2.3},
+						{#date(2025, 2, 7), "2025-02", "Ridge", "Bravo", "In progress", "Medium", "South", "Helena", 6.8},
+						{#date(2025, 3, 15), "2025-03", "Delta", "Charlie", "In progress", "Medium", "South", "Igor", 5.0},
+						{#date(2025, 4, 2), "2025-04", "Valley", "Bravo", "Reopened", "High", "South", "Davi", 1.7},
+						{#date(2025, 5, 11), "2025-05", "Delta", "Alpha", "Reopened", "Medium", "Center", "Gil", 6.8},
+						{#date(2025, 6, 14), "2025-06", "Harbor", "Charlie", "Reopened", "Low", "Center", "Julia", 4.0},
+						{#date(2025, 7, 15), "2025-07", "Delta", "Charlie", "Reopened", "Medium", "South", "Helena", 4.7},
+						{#date(2025, 8, 15), "2025-08", "Delta", "Bravo", "Closed", "Medium", "North", "Helena", 1.1},
+						{#date(2025, 9, 5), "2025-09", "Harbor", "Alpha", "Closed", "Low", "North", "Gil", 8.5},
+						{#date(2025, 10, 3), "2025-10", "Delta", "Charlie", "In progress", "High", "South", "Ana", 6.4},
+						{#date(2025, 11, 21), "2025-11", "Valley", "Bravo", "In progress", "High", "South", "Julia", 3.5},
+						{#date(2025, 12, 19), "2025-12", "Harbor", "Charlie", "Open", "Medium", "North", "Ana", 0.7},
+						{#date(2025, 1, 8), "2025-01", "Valley", "Charlie", "Closed", "Medium", "North", "Gil", 5.0},
+						{#date(2025, 2, 17), "2025-02", "Ridge", "Alpha", "In progress", "Medium", "Center", "Helena", 5.5},
+						{#date(2025, 3, 5), "2025-03", "Harbor", "Alpha", "Open", "Low", "Center", "Ana", 3.5},
+						{#date(2025, 4, 9), "2025-04", "Delta", "Bravo", "In progress", "High", "Center", "Fabio", 5.2},
+						{#date(2025, 5, 18), "2025-05", "Valley", "Alpha", "Reopened", "Low", "Center", "Gil", 7.7},
+						{#date(2025, 6, 2), "2025-06", "Ridge", "Charlie", "Closed", "Medium", "North", "Elisa", 0.6},
+						{#date(2025, 7, 16), "2025-07", "Valley", "Alpha", "Closed", "High", "North", "Julia", 6.5},
+						{#date(2025, 8, 18), "2025-08", "Delta", "Alpha", "Open", "Low", "South", "Kai", 8.2},
+						{#date(2025, 9, 10), "2025-09", "Ridge", "Charlie", "Open", "Low", "South", "Ana", 5.6},
+						{#date(2025, 10, 10), "2025-10", "Ridge", "Bravo", "Closed", "High", "South", "Carla", 3.5},
+						{#date(2025, 11, 23), "2025-11", "Ridge", "Bravo", "In progress", "Medium", "Center", "Gil", 9.3},
+						{#date(2025, 12, 11), "2025-12", "Delta", "Charlie", "Open", "Medium", "North", "Kai", 6.1},
+						{#date(2025, 1, 7), "2025-01", "Valley", "Bravo", "Reopened", "Medium", "Center", "Davi", 2.0},
+						{#date(2025, 2, 24), "2025-02", "Ridge", "Charlie", "Closed", "High", "North", "Helena", 2.9},
+						{#date(2025, 3, 25), "2025-03", "Valley", "Alpha", "Open", "Low", "North", "Igor", 5.1},
+						{#date(2025, 4, 10), "2025-04", "Delta", "Bravo", "Open", "Low", "South", "Davi", 2.2},
+						{#date(2025, 5, 25), "2025-05", "Valley", "Bravo", "Closed", "High", "South", "Lia", 5.0},
+						{#date(2025, 6, 6), "2025-06", "Harbor", "Alpha", "Closed", "High", "North", "Gil", 7.9},
+						{#date(2025, 7, 20), "2025-07", "Ridge", "Alpha", "Reopened", "High", "North", "Gil", 8.2},
+						{#date(2025, 8, 4), "2025-08", "Delta", "Bravo", "In progress", "Low", "South", "Kai", 1.5},
+						{#date(2025, 9, 14), "2025-09", "Harbor", "Alpha", "In progress", "Low", "Center", "Igor", 7.7},
+						{#date(2025, 10, 11), "2025-10", "Harbor", "Charlie", "Closed", "High", "North", "Gil", 3.1},
+						{#date(2025, 11, 28), "2025-11", "Delta", "Charlie", "Reopened", "Medium", "South", "Fabio", 5.7},
+						{#date(2025, 12, 11), "2025-12", "Delta", "Charlie", "Open", "Medium", "South", "Helena", 7.4},
+						{#date(2025, 1, 27), "2025-01", "Valley", "Bravo", "In progress", "Medium", "North", "Elisa", 6.4},
+						{#date(2025, 2, 22), "2025-02", "Harbor", "Alpha", "Closed", "Medium", "South", "Fabio", 7.6},
+						{#date(2025, 3, 13), "2025-03", "Valley", "Charlie", "Reopened", "High", "South", "Igor", 4.6},
+						{#date(2025, 4, 5), "2025-04", "Harbor", "Alpha", "Closed", "High", "North", "Kai", 7.8},
+						{#date(2025, 5, 1), "2025-05", "Valley", "Charlie", "Closed", "Medium", "Center", "Fabio", 5.2},
+						{#date(2025, 6, 2), "2025-06", "Ridge", "Alpha", "In progress", "Low", "North", "Helena", 3.8},
+						{#date(2025, 7, 3), "2025-07", "Valley", "Alpha", "Closed", "Low", "South", "Carla", 3.2},
+						{#date(2025, 8, 15), "2025-08", "Harbor", "Alpha", "In progress", "High", "South", "Igor", 1.0},
+						{#date(2025, 9, 19), "2025-09", "Valley", "Bravo", "Open", "Low", "South", "Fabio", 5.0},
+						{#date(2025, 10, 15), "2025-10", "Valley", "Alpha", "In progress", "Low", "North", "Carla", 7.2},
+						{#date(2025, 11, 10), "2025-11", "Harbor", "Alpha", "Open", "Medium", "Center", "Elisa", 4.2},
+						{#date(2025, 12, 17), "2025-12", "Delta", "Bravo", "Open", "Medium", "Center", "Carla", 3.2}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

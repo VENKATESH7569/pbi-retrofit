@@ -51,7 +51,8 @@ From a clone: `pip install -e ".[dev]"`.
 The repository ships two fictitious templates (`examples/template-aurora`, dark header; and
 `examples/template-boreal`, light header, 3 filter slots, 1366 px wide) and an old-style sales
 report with synthetic data (`examples/report-sales`). Swap `template-aurora` for `template-boreal`
-below to see the same report in the other design.
+below to see the same report in the other design. `examples/report-hub` is a report drawn by hand
+(hidden pages, pop-ups, stacked tables, a grid of cards): try `audit` and `inventory` on it.
 
 ```bash
 cd examples
@@ -64,6 +65,21 @@ pbi-retrofit preview out/sales                          # 5. wireframe in out/sa
 
 Open `out/sales/Sales.pbip` in Power BI Desktop. `out/sales/RETROFIT-REPORT.md` lists every change,
 every decision to review and the validation result.
+
+## Check a report first: `audit`
+
+No template, no layout file: point it at a report and it lists what is broken or probably wrong,
+without changing anything.
+
+```bash
+pbi-retrofit audit ./MyReport            # add --json for tools, -o audit.txt to keep it
+```
+
+*Problems* are broken references (fields, links, bookmarks, images). *Warnings* are text that does
+not fit, cards that show their name twice, visuals crossing the page edge, hidden slicers that still
+filter, bookmarks pointing nowhere. *Notes* are worth knowing before a change: visuals covered by
+others, pages drawn by hand, content that depends on the theme. The exit code is 1 when there are
+problems. See [audit](docs/en/audit.md).
 
 ## Your own reports
 
@@ -87,6 +103,7 @@ every decision to review and the validation result.
 | `inspect-template TEMPLATE` | Reads the tags and writes `template.manifest.json` |
 | `inventory REPORT [--layout FILE] [--anonymize]` | Describes the report and drafts the layout file |
 | `migrate --template --report --layout --out` | Applies the template, writes `RETROFIT-REPORT.md` and validates |
+| `audit REPORT [--json] [-o FILE]` | Points out problems without changing anything |
 | `validate PATH [--original] [--schemas]` | References (fields, resources, links, bookmarks, interactions) and, optionally, the official schemas |
 | `preview PATH [--page NAME]` | Wireframe HTML of the pages |
 | `transform NAME --report --out` | Runs one transformation on its own |
@@ -106,6 +123,7 @@ tool never downloads anything.
 | --- | --- |
 | `layout-migration` | Applies a designer's template to a report |
 | `freeze-theme-colors` | Turns theme color references into hex, so a theme change does not change colors |
+| `freeze-theme-defaults` | Writes the theme's content defaults (label styles, display units) into the visuals, so a theme change does not change what they show |
 | `clean-orphan-bookmarks` | Removes bookmarks that point to pages or visuals that no longer exist |
 | `ascii-file-names` | Removes accents from file and folder names and fixes the paths in `.pbip` and `definition.pbir` |
 

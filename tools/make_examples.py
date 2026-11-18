@@ -94,8 +94,10 @@ def dump(path: Path, data) -> None:
 
 # ---------------------------------------------------------------- visuals
 class Page:
-    def __init__(self, key, display, width=1280, height=720, background=None, hidden=False):
-        self.key, self.name, self.display = key, name("page", key), display
+    def __init__(self, key, display, width=1280, height=720, background=None, hidden=False, page_name=None,
+                 page_type=None):
+        self.key, self.name, self.display = key, page_name or name("page", key), display
+        self.page_type = page_type
         self.width, self.height, self.background, self.hidden = width, height, background, hidden
         self.visuals: dict[str, dict] = {}
         self.abs: dict[str, tuple[float, float]] = {}
@@ -131,6 +133,8 @@ class Page:
                             "outspace": [{"properties": {"color": C(self.background)}}]}
         if self.hidden:
             m["visibility"] = "HiddenInViewMode"
+        if self.page_type:
+            m["type"] = self.page_type
         if self.interactions:
             m["visualInteractions"] = self.interactions
         return m
@@ -658,8 +662,194 @@ def make_report():
                   {"Sales": tmdl_table("Sales", cols, sales_rows(), measures)}, bookmarks=bookmarks)
 
 
+# ---------------------------------------------------------------- hand-made report (lessons of the pilots)
+# A fictitious report built the way real ones often are: an old header with a page navigator,
+# hidden pages, a filter panel hidden behind a button, a tall card with icons, a gauge drawn over
+# another visual, a date label in a separate text box, a page with stacked tables switched by
+# bookmarks (and a name made only of digits), a grid of cards and a tooltip page. Every structure
+# here once broke the layout draft or the migration; tests keep them fixed.
+HUB = "Work"
+SITES = ["Harbor", "Ridge", "Valley", "Delta"]
+TEAMS = ["Alpha", "Bravo", "Charlie"]
+STATUSES = ["Open", "In progress", "Closed", "Reopened"]
+PRIORITIES = ["High", "Medium", "Low"]
+REGIONS_HUB = ["North", "Center", "South"]
+OWNERS = ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fabio", "Gil", "Helena", "Igor", "Julia", "Kai", "Lia"]
+
+
+def with_link(v, kind, target=None):
+    props = {"show": B(True), "type": S(kind)}
+    if kind == "Bookmark":
+        props["bookmark"] = S(target)
+    elif kind == "PageNavigation":
+        props["navigationSection"] = S(target)
+    v.setdefault("visualContainerObjects", {})["visualLink"] = [{"properties": props}]
+    return v
+
+
+def label_box(title, size=11, fg="#334155"):
+    """A text box with no text whose title shows the words (seen in real reports)."""
+    v = textbox("", size, fg)
+    v["objects"]["general"][0]["properties"]["paragraphs"] = []
+    v["visualContainerObjects"]["title"] = [{"properties": title_props(title, fg, size, False)}]
+    return v
+
+
+def visual_filter(entity, column, values):
+    return {"filters": [{"name": name("filter", column, *values), "field": col(entity, column), "type": "Categorical",
+                         "filter": {"Version": 2, "From": [{"Name": "w", "Entity": entity, "Type": 0}],
+                                    "Where": [{"Condition": {"In": {
+                                        "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "w"}},
+                                                                    "Property": column}}],
+                                        "Values": [[L(f"'{x}'")] for x in values]}}}]}}]}
+
+
+def toggle_bookmark(page, label, key, show, hide, groups=None):
+    """A display-only bookmark that shows some visuals and hides others on one page."""
+    containers = {}
+    for n in show + hide:
+        sv = {"visualType": page.visuals[n]["visual"]["visualType"], "objects": {}}
+        if n in hide:
+            sv["display"] = {"mode": "hidden"}
+        containers[n] = {"singleVisual": sv}
+    section = {"visualContainers": containers}
+    if groups:
+        section["visualContainerGroups"] = {g: {"isHidden": hidden} for g, hidden in groups.items()}
+    return {"$schema": S_BOOKMARK, "displayName": label, "name": name("bm", page.key, key),
+            "explorationState": {"version": "1.3", "activeSection": page.name, "sections": {page.name: section}},
+            "options": {"applyOnlyToTargetVisuals": True, "targetVisualNames": show + hide + list(groups or {}),
+                        "suppressData": True}}
+
+
+def icon(rgb):
+    """A 48 px round icon in one colour."""
+    def fn(x, y):
+        r = ((x - 23.5) ** 2 + (y - 23.5) ** 2) ** 0.5
+        return (*rgb, 255) if r <= 20 else (0, 0, 0, 0)
+    return fn
+
+
+def hub_header(pg, nav_target_pages):
+    pg.add("banner", shape("#0F3D3E"), (0, 0, 1280, 64), z=0)
+    pg.add("title", textbox("Field Operations", 20, "#FFFFFF", True), (16, 6, 420, 52), z=100)
+    pg.add("updated", classic_card(HUB, "Last Date"), (452, 12, 260, 40), z=110)
+    nav = {"visualType": "pageNavigator", "objects": {}, "drillFilterOtherVisuals": True}
+    pg.add("navigator", nav, (900, 14, 364, 36), z=120)
+
+
+def make_report_hub():
+    T = HUB
+    # page 1: overview, with the filter panel behind a button
+    o = Page("hub-overview", "Overview", height=920)
+    hub_header(o, [])
+    o.add("slicer-site", slicer(T, "Site", "Site", fg="#334155"), (16, 72, 200, 56), z=200)
+    o.add("slicer-team", slicer(T, "Team", "Team", fg="#334155"), (232, 72, 200, 56), z=210)
+    o.add("plus", with_link(button("+ Filters", "#0F3D3E", "#FFFFFF"), "Bookmark", name("bm", "hub-overview", "open")),
+          (448, 84, 110, 32), z=220)
+    o.add("minus", with_link(button("- Filters", "#0F3D3E", "#FFFFFF"), "Bookmark", name("bm", "hub-overview", "close")),
+          (448, 84, 110, 32), z=230, hidden=True)
+    o.add("apply", with_link(button("Apply", "#FFFFFF", "#0F3D3E", line="#0F3D3E"), "ApplyAllSlicers"),
+          (574, 84, 110, 32), z=240)
+    o.add("date-label", label_box("Work date"), (1040, 66, 224, 30), z=250)
+    o.add("slicer-date", slicer(T, "Date", "Date", mode="Between", header_show=False, fg="#334155"),
+          (1040, 96, 224, 40), z=260)
+    o.add("panel", box=(16, 132, 300, 250), group="Filter panel", z=9000, hidden=True)
+    o.add("panel-bg", shape("#FFFFFF", 8, line="#CBD5E1"), (16, 132, 300, 250), parent="panel", z=0)
+    for i, (c, h) in enumerate([("Status", "Status"), ("Priority", "Priority"), ("Region", "Region")]):
+        o.add(f"slicer-{c}", slicer(T, c, h, fg="#334155"), (32, 148 + i * 76, 268, 60), parent="panel", z=100 + i)
+    for i, (m, t) in enumerate([("Orders", "Work orders"), ("Open", "Open orders"), ("Closed %", "Closed")]):
+        o.add(f"kpi-{i}", classic_card(T, m, t), (16 + i * 424, 140, 408, 90), z=300 + i)
+    load = card_visual(T, ["Orders", "Open", "Closed"], "Workload", fg="#0F3D3E")
+    load["objects"]["label"] = [{"properties": {"show": B(True)}}]
+    load["objects"]["layout"] = [{"properties": {"orientation": D(1)}}]
+    load["objects"]["image"] = [{"properties": {"show": B(True), "position": S("Left"), "imageAreaSize": L("30L")},
+                                 "selector": {"id": "default"}}] + [
+        {"properties": {"image": {"image": {"name": S(img), "url": {"expr": {"ResourcePackageItem": {
+            "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": img}}}, "scaling": S("Normal")}}},
+         "selector": {"metadata": f"{T}.{m}"}}
+        for m, img in (("Orders", "hub-icon-orders.png"), ("Open", "hub-icon-open.png"), ("Closed", "hub-icon-closed.png"))]
+    o.add("workload", load, (16, 248, 300, 300), z=400)
+    gauge = {"visualType": "gauge", "query": {"queryState": {"Y": {"projections": [proj(meas(T, "Closed %"))]}}},
+             "objects": {}, "visualContainerObjects": {"title": [{"properties": {"show": B(False)}}]},
+             "drillFilterOtherVisuals": True}
+    o.add("trend-behind", chart("lineChart", col(T, "Month"), [meas(T, "Orders")], "Trend (old, hidden behind)"),
+          (333, 249, 299, 298), z=410)
+    o.add("gauge", gauge, (332, 248, 300, 300), z=420)
+    o.add("by-status", chart("donutChart", col(T, "Status"), [meas(T, "Orders")], "Orders by status"),
+          (648, 248, 616, 300), z=430)
+    o.add("by-owner", chart("barChart", col(T, "Owner"), [meas(T, "Hours")], "Hours by owner"),
+          (16, 564, 1248, 330), z=440)
+    open_bm = toggle_bookmark(o, "Show filters", "open", [o.visuals[n]["name"] for n in (name("hub-overview", "minus"),)],
+                              [name("hub-overview", "plus")], {name("hub-overview", "panel"): False})
+    close_bm = toggle_bookmark(o, "Hide filters", "close", [name("hub-overview", "plus")], [name("hub-overview", "minus")],
+                               {name("hub-overview", "panel"): True})
+
+    # page 2: stacked tables switched by buttons; its name is only digits
+    d = Page("hub-details", "Details", hidden=True, page_name="31415926535897932384")
+    hub_header(d, [])
+    d.add("slicer-site", slicer(T, "Site", "Site", fg="#334155"), (16, 72, 200, 56), z=200)
+    cols = [col(T, "Date"), col(T, "Site"), col(T, "Team"), col(T, "Owner"), col(T, "Status"), meas(T, "Hours")]
+    views = [("all", "All orders", None), ("open", "Open orders", ["Open", "In progress", "Reopened"]),
+             ("closed", "Closed orders", ["Closed"])]
+    tables = []
+    for i, (k, title, values) in enumerate(views):
+        tv = table(cols, title)
+        n = d.add(f"table-{k}", tv, (16, 140, 1248, 540), z=300 + i, hidden=i > 0)
+        if values:
+            d.visuals[n]["filterConfig"] = visual_filter(T, "Status", values)
+        tables.append(n)
+    for i, (k, title, _) in enumerate(views):
+        d.add(f"show-{k}", with_link(button(title, "#0F3D3E", "#FFFFFF"), "Bookmark", name("bm", "hub-details", k)),
+              (232 + i * 170, 84, 156, 32), z=400 + i)
+    detail_bms = [toggle_bookmark(d, f"Details: {title}", k, [tables[i]], [t for j, t in enumerate(tables) if j != i])
+                  for i, (k, title, _) in enumerate(views)]
+    d.add("back", with_link(button("Back", "#FFFFFF", "#0F3D3E", line="#0F3D3E"), "Back"), (1164, 690, 100, 24), z=500)
+
+    # page 3: a grid of cards, regions by priority, with text boxes as labels
+    g = Page("hub-grid", "Grid", hidden=True)
+    hub_header(g, [])
+    g.add("slicer-site", slicer(T, "Site", "Site", fg="#334155"), (16, 72, 200, 56), z=200)
+    g.add("grid-title", textbox("Open orders by region and priority", 14, "#0F3D3E", True), (420, 150, 520, 40), z=300)
+    for r, region in enumerate(REGIONS_HUB):
+        g.add(f"row-{region}", textbox(region, 11, "#334155", True), (330, 216 + r * 96, 110, 40), z=310 + r)
+        for c, prio in enumerate(PRIORITIES):
+            n = g.add(f"cell-{region}-{prio}", classic_card(T, "Open"), (460 + c * 136, 200 + r * 96, 124, 80),
+                      z=400 + r * 10 + c)
+            g.visuals[n]["filterConfig"] = {"filters": visual_filter(T, "Region", [region])["filters"]
+                                            + visual_filter(T, "Priority", [prio])["filters"]}
+    for c, prio in enumerate(PRIORITIES):
+        g.add(f"col-{prio}", textbox(prio, 11, "#334155", True), (460 + c * 136, 492, 124, 40), z=350 + c)
+
+    # page 4: tooltip
+    tip = Page("hub-tip", "Tip", width=320, height=240, hidden=True, page_type="Tooltip")
+    tip.add("tip-card", classic_card(T, "Orders", "Orders"), (16, 16, 288, 120), z=100)
+
+    rng = random.Random(23)
+    rows = []
+    for i in range(240):
+        day = f"2025-{1 + i % 12:02d}-{rng.randint(1, 28):02d}"
+        rows.append((day, day[:7], rng.choice(SITES), rng.choice(TEAMS), rng.choice(STATUSES), rng.choice(PRIORITIES),
+                     rng.choice(REGIONS_HUB), rng.choice(OWNERS), round(rng.uniform(0.5, 9.5), 1)))
+    cols_m = [("Date", "dateTime", "Short Date"), ("Month", "string", None), ("Site", "string", None),
+              ("Team", "string", None), ("Status", "string", None), ("Priority", "string", None),
+              ("Region", "string", None), ("Owner", "string", None), ("Hours", "double", "#,0.0")]
+    measures = [("Orders", "COUNTROWS(Work)", "#,0"),
+                ("Open", "CALCULATE(COUNTROWS(Work), Work[Status] <> \"Closed\")", "#,0"),
+                ("Closed", "CALCULATE(COUNTROWS(Work), Work[Status] = \"Closed\")", "#,0"),
+                ("Closed %", "DIVIDE([Closed], [Orders])", "0.0%"),
+                ("Hours", "SUM(Work[Hours])", "#,0.0"),
+                ("Last Date", "MAX(Work[Date])", "dd/MM/yyyy")]
+    icons = {"hub-icon-orders.png": png(48, 48, icon((14, 116, 144))),
+             "hub-icon-open.png": png(48, 48, icon((217, 119, 6))),
+             "hub-icon-closed.png": png(48, 48, icon((22, 163, 74)))}
+    write_project(EX / "report-hub", "Hub", [o, d, g, tip], CLASSIC_THEME, "Classic.json",
+                  {T: tmdl_table(T, cols_m, rows, measures)}, images=icons,
+                  bookmarks=[open_bm, close_bm] + detail_bms)
+
+
 if __name__ == "__main__":
     make_template()
     make_template_boreal()
     make_report()
+    make_report_hub()
     print("examples written to", EX)

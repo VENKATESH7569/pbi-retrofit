@@ -27,6 +27,7 @@ Answer in the user's language. Pass `--lang pt` or `--lang en` to every command 
 ## Flow
 
 ```bash
+pbi-retrofit --lang en audit ./Report                              # 0  (what is broken, nothing changed)
 pbi-retrofit --lang en inspect-template ./Template                 # 1
 pbi-retrofit --lang en inventory ./Report --layout layout.yaml     # 2  (add --anonymize if asked)
 # 3: you review and edit layout.yaml
@@ -50,7 +51,9 @@ pbi-retrofit --lang en preview ./Report-new                        # 6
      tables and matrices get a row of their own with `height: 450` or more;
    - visuals listed in `problems` (fields that do not exist) go to `drop`, and you tell the user;
    - old titles, banners and decorative shapes go to `drop`;
-   - with many pages, consider `navigation: two-level` with `groups`.
+   - with many pages, consider `navigation: two-level` with `groups`;
+   - a page drawn by hand (grids of cards, pop-ups, stacked visuals switched by bookmarks) gets
+     `body: keep`: the draft proposes it; keep it unless the user wants the page rebuilt in rows.
    Run with `--dry-run` until there are no errors.
 4. After `migrate`, read `RETROFIT-REPORT.md`. Report to the user: changes, decisions to review
    (for example pie to donut), warnings, and the validation line. "New problems" must be 0; if

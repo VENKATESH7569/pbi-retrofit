@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pbi-retrofit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Transform Power BI reports (PBIP/PBIR) locally: apply a designer's template to existing reports. Nothing leaves your machine."
 readme = "README.md"
 license = { text = "MIT" }

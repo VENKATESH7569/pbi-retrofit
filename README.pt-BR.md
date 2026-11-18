@@ -52,7 +52,9 @@ A partir de um clone: `pip install -e ".[dev]"`.
 O repositório traz dois modelos fictícios (`examples/template-aurora`, cabeçalho escuro; e
 `examples/template-boreal`, cabeçalho claro, 3 filtros, 1366 px de largura) e um relatório de
 vendas no estilo antigo, com dados sintéticos (`examples/report-sales`). Troque `template-aurora`
-por `template-boreal` abaixo para ver o mesmo relatório no outro visual.
+por `template-boreal` abaixo para ver o mesmo relatório no outro visual. `examples/report-hub` é um
+relatório desenhado à mão (páginas ocultas, pop-ups, tabelas empilhadas, grade de cards): experimente
+`audit` e `inventory` nele.
 
 ```bash
 cd examples
@@ -65,6 +67,21 @@ pbi-retrofit --lang pt preview out/vendas                       # 5. wireframe e
 
 Abra `out/vendas/Sales.pbip` no Power BI Desktop. O `out/vendas/RETROFIT-REPORT.md` lista cada
 mudança, cada decisão para revisar e o resultado da validação.
+
+## Comece auditando: `audit`
+
+Sem modelo e sem arquivo de layout: aponte para um relatório e ele lista o que está quebrado ou
+provavelmente errado, sem alterar nada.
+
+```bash
+pbi-retrofit --lang pt audit ./MeuRelatorio     # --json para ferramentas, -o auditoria.txt para guardar
+```
+
+*Problemas* são referências quebradas (campos, links, bookmarks, imagens). *Avisos* são texto que
+não cabe, cards que mostram o nome duas vezes, visuais que passam da borda da página, slicers ocultos
+que ainda filtram, bookmarks que não apontam para nada. *Observações* são bom saber antes de mexer:
+visuais cobertos por outros, páginas desenhadas à mão, conteúdo que depende do tema. O código de
+saída é 1 quando há problemas. Veja [auditoria](docs/pt-BR/auditoria.md).
 
 ## Com os seus relatórios
 
@@ -88,6 +105,7 @@ mudança, cada decisão para revisar e o resultado da validação.
 | `inspect-template MODELO` | Lê as tags e gera o `template.manifest.json` |
 | `inventory RELATORIO [--layout ARQ] [--anonymize]` | Descreve o relatório e rascunha o layout |
 | `migrate --template --report --layout --out` | Aplica o modelo, gera o `RETROFIT-REPORT.md` e valida |
+| `audit RELATORIO [--json] [-o ARQ]` | Aponta problemas sem alterar nada |
 | `validate CAMINHO [--original] [--schemas]` | Referências (campos, recursos, links, bookmarks, interações) e, se quiser, os schemas oficiais |
 | `preview CAMINHO [--page NOME]` | Wireframe em HTML das páginas |
 | `transform NOME --report --out` | Roda uma transformação sozinha |
@@ -107,6 +125,7 @@ ferramenta não baixa nada.
 | --- | --- |
 | `layout-migration` | Aplica o modelo de um designer a um relatório |
 | `freeze-theme-colors` | Converte cores de tema em hexadecimal, para que a troca de tema não mude as cores |
+| `freeze-theme-defaults` | Grava nos visuais os padrões de conteúdo do tema (estilo de rótulos, unidades), para que a troca de tema não mude o que eles mostram |
 | `clean-orphan-bookmarks` | Remove bookmarks que apontam para páginas ou visuais que não existem mais |
 | `ascii-file-names` | Tira acentos dos nomes de arquivos e pastas e ajusta os caminhos no `.pbip` e no `definition.pbir` |
 

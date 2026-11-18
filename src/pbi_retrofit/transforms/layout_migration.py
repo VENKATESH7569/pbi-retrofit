@@ -504,13 +504,19 @@ class LayoutMigration:
 
     # ------------------------------------------------------------------ filter bar
     def _slicer_label(self, v: dict, page: Page | None = None) -> str:
+        header, shown = None, True
         for e in v["visual"].get("objects", {}).get("header", []):
-            t = literal_value(e.get("properties", {}).get("text"))
-            if t:
-                return t
-        above = self._text_above(v, page) if page else None
+            props = e.get("properties", {})
+            header = header or literal_value(props.get("text"))
+            if literal_value(props.get("show")) == "false":
+                shown = False
+        if header and shown:
+            return header
+        above = self._text_above(v, page) if page else None     # what the reader saw: the label above
         if above:
             return above
+        if header:
+            return header
         p = projections(v)
         if p:
             return p[0].get("displayName") or p[0].get("queryRef", "").split(".")[-1]

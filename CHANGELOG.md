@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-08)
+
+First version on PyPI: `pipx install pbi-retrofit`.
+
 
 - New command `audit`: points out problems in a report without changing anything (broken
   references; text that does not fit, one-value cards showing their name twice, visuals crossing
@@ -25,7 +28,7 @@
 - Examples: DAX measures quote table names (`'Work'[Hours]`); Power BI Desktop read the bare name of
   the report-hub table as a keyword and every measure failed.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (not released; its changes ship in 0.2.0)
 
 - First version: `inspect-template`, `inventory` (with `--anonymize`), `migrate`, `validate`,
   `preview`, `transform`, `run`, `list-transforms`.

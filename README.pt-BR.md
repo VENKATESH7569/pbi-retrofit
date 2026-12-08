@@ -40,12 +40,12 @@ O pbi-retrofit divide o trabalho em dois:
 
 Python 3.10 ou mais novo.
 
-Ainda não está no PyPI: instale pelo GitHub.
-
 ```bash
-pipx install git+https://github.com/edneyroberto/pbi-retrofit   # ou: uv tool install git+https://...
-pipx inject pbi-retrofit jsonschema  # opcional: valida o layout e os schemas oficiais do PBIR
+pipx install pbi-retrofit                # ou: uv tool install pbi-retrofit
+pipx install "pbi-retrofit[validate]"    # com validação do layout e dos schemas oficiais do PBIR
 ```
+
+O código mais recente, antes de uma versão: `pipx install git+https://github.com/edneyroberto/pbi-retrofit`.
 
 A partir de um clone: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`.
 

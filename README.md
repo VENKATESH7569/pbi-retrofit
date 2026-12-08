@@ -4,7 +4,7 @@
 Header, tabs, filter bar, KPI cards, containers and theme change. Queries, filters, slicer
 behaviour and interactions stay the same. Nothing is sent anywhere.
 
-[Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Template tags](docs/en/template-tags.md) · [Layout file](docs/en/layout.md)
+[Português](https://github.com/edneyroberto/pbi-retrofit/blob/main/README.pt-BR.md) · [Roadmap](https://github.com/edneyroberto/pbi-retrofit/blob/main/ROADMAP.md) · [Contributing](https://github.com/edneyroberto/pbi-retrofit/blob/main/CONTRIBUTING.md) · [Architecture](https://github.com/edneyroberto/pbi-retrofit/blob/main/ARCHITECTURE.md) · [Template tags](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/template-tags.md) · [Layout file](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/layout.md)
 
 ---
 
@@ -39,12 +39,12 @@ pbi-retrofit splits the work in two:
 
 Python 3.10 or newer.
 
-Not on PyPI yet: install from GitHub.
-
 ```bash
-pipx install git+https://github.com/edneyroberto/pbi-retrofit   # or: uv tool install git+https://...
-pipx inject pbi-retrofit jsonschema  # optional: validates layout files and the official PBIR schemas
+pipx install pbi-retrofit                # or: uv tool install pbi-retrofit
+pipx install "pbi-retrofit[validate]"    # with layout and official PBIR schema validation
 ```
+
+The latest code, before a release: `pipx install git+https://github.com/edneyroberto/pbi-retrofit`.
 
 From a clone: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`.
 
@@ -81,7 +81,7 @@ pbi-retrofit audit ./MyReport            # add --json for tools, -o audit.txt to
 not fit, cards that show their name twice, visuals crossing the page edge, hidden slicers that still
 filter, bookmarks pointing nowhere. *Notes* are worth knowing before a change: visuals covered by
 others, pages drawn by hand, content that depends on the theme. The exit code is 1 when there are
-problems. See [audit](docs/en/audit.md).
+problems. See [audit](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/audit.md).
 
 ## Your own reports
 
@@ -90,12 +90,12 @@ problems. See [audit](docs/en/audit.md).
 2. **Tag the template once.** In Power BI Desktop, write a tag between brackets in the
    *Alt text* of each component (or in the name of a group): `[header]`, `[title]`,
    `[tab-active]`, `[tab]`, `[filter-bar]`, `[slicer]`, `[kpi-bg]`, `[kpi-card]`, `[container]`…
-   See [template tags](docs/en/template-tags.md). Untagged elements of the header and filter bar
+   See [template tags](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/template-tags.md). Untagged elements of the header and filter bar
    (logos, lines, backgrounds) are copied as they are.
 3. `pbi-retrofit inspect-template ./MyTemplate` tells you what it found and what is missing.
 4. `pbi-retrofit inventory ./MyReport --layout layout.yaml` writes `inventory.json` and a layout
    draft. Every visual gets a readable alias such as `chart-sales-by-region`.
-5. Review `layout.yaml` ([reference](docs/en/layout.md)), then run `migrate`.
+5. Review `layout.yaml` ([reference](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/layout.md)), then run `migrate`.
 6. Open the result in Power BI Desktop and check it. The preview is only a wireframe.
 
 ## Commands
@@ -130,15 +130,15 @@ tool never downloads anything.
 | `ascii-file-names` | Removes accents from file and folder names and fixes the paths in `.pbip` and `definition.pbir` |
 
 New transformations are Python plugins registered in the entry point group
-`pbi_retrofit.transforms`. See [CONTRIBUTING](CONTRIBUTING.md).
+`pbi_retrofit.transforms`. See [CONTRIBUTING](https://github.com/edneyroberto/pbi-retrofit/blob/main/CONTRIBUTING.md).
 
 ## Using an AI assistant
 
 The tool works fully without AI. If you want help writing the layout file:
 
-- **Claude** (Claude Code, Claude desktop with skills): [integrations/claude/SKILL.md](integrations/claude/SKILL.md)
-- **Codex, Cursor and other coding agents**: [integrations/agents/AGENTS.md](integrations/agents/AGENTS.md)
-- **Any chat assistant** (ChatGPT, Gemini, Copilot…): [integrations/generic/PROMPT.md](integrations/generic/PROMPT.md)
+- **Claude** (Claude Code, Claude desktop with skills): [integrations/claude/SKILL.md](https://github.com/edneyroberto/pbi-retrofit/blob/main/integrations/claude/SKILL.md)
+- **Codex, Cursor and other coding agents**: [integrations/agents/AGENTS.md](https://github.com/edneyroberto/pbi-retrofit/blob/main/integrations/agents/AGENTS.md)
+- **Any chat assistant** (ChatGPT, Gemini, Copilot…): [integrations/generic/PROMPT.md](https://github.com/edneyroberto/pbi-retrofit/blob/main/integrations/generic/PROMPT.md)
 
 All of them follow the same rule: the assistant writes the layout file, the tool validates and
 runs it.
@@ -153,4 +153,4 @@ runs it.
 
 ## License
 
-[MIT](LICENSE). Power BI is a trademark of Microsoft; this project is not affiliated with Microsoft.
+[MIT](https://github.com/edneyroberto/pbi-retrofit/blob/main/LICENSE). Power BI is a trademark of Microsoft; this project is not affiliated with Microsoft.

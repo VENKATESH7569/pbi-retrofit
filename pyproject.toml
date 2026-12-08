@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,14 +7,26 @@ name = "pbi-retrofit"
 version = "0.2.0"
 description = "Transform Power BI reports (PBIP/PBIR) locally: apply a designer's template to existing reports. Nothing leaves your machine."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "pbi-retrofit contributors" }]
 keywords = ["power-bi", "pbip", "pbir", "report", "design-system", "migration", "template"]
 classifiers = [
-  "License :: OSI Approved :: MIT License",
-  "Programming Language :: Python :: 3",
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Natural Language :: English",
+  "Natural Language :: Portuguese (Brazilian)",
   "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business",
   "Topic :: Software Development :: Build Tools",
 ]
 dependencies = ["PyYAML>=6.0"]
@@ -29,6 +41,9 @@ pbi-retrofit = "pbi_retrofit.cli:main"
 [project.urls]
 Documentation = "https://github.com/edneyroberto/pbi-retrofit#readme"
 Source = "https://github.com/edneyroberto/pbi-retrofit"
+Issues = "https://github.com/edneyroberto/pbi-retrofit/issues"
+Changelog = "https://github.com/edneyroberto/pbi-retrofit/blob/main/CHANGELOG.md"
+Roadmap = "https://github.com/edneyroberto/pbi-retrofit/blob/main/ROADMAP.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

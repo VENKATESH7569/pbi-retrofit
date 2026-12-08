@@ -99,3 +99,16 @@ Automated tests cannot open a report. Before tagging a version, on Windows:
    filter; the Region slicer is synced across pages; the date slicer has no fixed date; cards show
    one value each; the donut replaces the pie; the table keeps its columns.
 4. Save in Desktop and run `pbi-retrofit validate` on the saved project.
+
+## Releasing (maintainer)
+
+Publishing uses PyPI Trusted Publishing (`.github/workflows/publish.yml`): no token lives in the
+repository.
+
+1. Run the Desktop checklist above.
+2. Set the version in `pyproject.toml` and `src/pbi_retrofit/__init__.py`, date its section in
+   `CHANGELOG.md`, commit and push. Wait for the tests to pass.
+3. Optional: run the `publish` workflow by hand (Actions tab) to publish on TestPyPI, then
+   `pipx install --index-url https://test.pypi.org/simple/ --pip-args="--extra-index-url https://pypi.org/simple/" pbi-retrofit`.
+4. Create a GitHub release with tag `vX.Y.Z` (the workflow refuses a tag that differs from the
+   version). The workflow tests, builds and publishes on PyPI.

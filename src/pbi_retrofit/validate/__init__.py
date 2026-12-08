@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..core.project import Project, load_json
-from ..core.tmdl import has_field, read_model
+from ..core.tmdl import has_field, name_clashes, read_model
 
 SCHEMA_BASE = "https://developer.microsoft.com/json-schemas/"
 
@@ -75,6 +75,9 @@ def references(project: Project) -> list[Problem]:
             path = report_dir / "CustomVisuals" / pkg["name"] / "resources" / it["path"]
         if not path.exists():
             out.append(Problem("resource", "report.json", f"resource file missing: {it['path']}"))
+    for table, name, other in name_clashes(model):
+        what = "a column of the same table" if other == "column" else f"a measure of table {other}"
+        out.append(Problem("model", f"table {table}", f"measure {name} has the same name as {what}"))
     if model:
         _walk_fields(project.report.get("filterConfig", {}), "report.json", model, out)
     for page in project.pages:

@@ -1,13 +1,13 @@
 """Readers, aliases, contracts and messages."""
 import json
 
-from conftest import REPORT, ROOT, TEMPLATE
+from conftest import EXAMPLES, REPORT, ROOT, TEMPLATE
 from pbi_retrofit.cli import main
 from pbi_retrofit.contracts import check
 from pbi_retrofit.core.aliases import page_aliases, resolver
 from pbi_retrofit.core.fit import card_shows_title_and_label, textbox_too_short
 from pbi_retrofit.core.project import Project
-from pbi_retrofit.core.tmdl import read_model
+from pbi_retrofit.core.tmdl import name_clashes, read_model
 from pbi_retrofit.template import ROLES, inspect
 from pbi_retrofit.transforms.base import registry
 from pbi_retrofit.transforms.layout_migration import load_layout
@@ -17,6 +17,35 @@ def test_tmdl_reader():
     m = read_model(Project.open(REPORT).model_dir)
     assert {"Total Sales", "Orders", "Avg Ticket", "Units"} <= m["Sales"]["measure"]
     assert m["Sales"]["types"]["OrderDate"] == "dateTime"
+
+
+def test_model_name_clashes(report_copy):
+    # Desktop refuses to open a model where a measure is named like a column of its table, or two measures
+    # share a name. The examples must open, and validate must say why a model does not.
+    for pbip in sorted(EXAMPLES.glob("*/*.pbip")):
+        model_dir = Project.open(pbip.parent).model_dir
+        if model_dir:
+            assert name_clashes(read_model(model_dir)) == [], pbip
+    tmdl = next((Project.open(report_copy).model_dir / "definition" / "tables").glob("*.tmdl"))
+    text = tmdl.read_text(encoding="utf-8")
+    column = next(line.split()[1] for line in text.splitlines() if line.startswith("\tcolumn "))
+    tmdl.write_text(text + f"\n\tmeasure {column} = 1\n", encoding="utf-8")
+    from pbi_retrofit.validate import references
+    found = [p for p in references(Project.open(report_copy)) if p.kind == "model"]
+    assert len(found) == 1 and column in found[0].detail
+
+
+def test_example_dax_quotes_table_names():
+    # DAX reads some bare table names as keywords (Power BI Desktop: "the syntax for 'Work' is incorrect"),
+    # which breaks every measure of the table. The examples always quote them.
+    import re
+    for tmdl in sorted(EXAMPLES.glob("*/*.SemanticModel/definition/tables/*.tmdl")):
+        tables = read_model(tmdl.parent.parent.parent)
+        for line in tmdl.read_text(encoding="utf-8").splitlines():
+            if line.startswith("\tmeasure "):
+                dax = line.split("=", 1)[1]
+                for t in tables:
+                    assert not re.search(rf"(?<!['\w]){re.escape(t)}(?=[\[)])", dax), (tmdl, line)
 
 
 def test_aliases():

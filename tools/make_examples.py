@@ -472,7 +472,7 @@ def make_template():
     rng = random.Random(7)
     rows = [(c, f"2025-{m:02d}-15", round(rng.uniform(10, 90), 2)) for c in "ABCD" for m in (1, 6, 12)]
     sample = tmdl_table("Sample", [("Category", "string", None), ("Date", "dateTime", "Short Date"),
-                                   ("Value", "double", "#,0.00")], rows, [("Total", "SUM(Sample[Value])", "#,0")])
+                                   ("Value", "double", "#,0.00")], rows, [("Total", "SUM('Sample'[Value])", "#,0")])
     write_project(EX / "template-aurora", "Aurora", [p], AURORA_THEME, "Aurora.json", {"Sample": sample},
                   images={"aurora-logo.png": png(64, 64, aurora_logo)})
 
@@ -578,7 +578,7 @@ def make_template_boreal():
     rng = random.Random(11)
     rows = [(c, f"2025-{m:02d}-15", round(rng.uniform(10, 90), 2)) for c in "ABCD" for m in (1, 6, 12)]
     sample = tmdl_table("Sample", [("Category", "string", None), ("Date", "dateTime", "Short Date"),
-                                   ("Value", "double", "#,0.00")], rows, [("Total", "SUM(Sample[Value])", "#,0")])
+                                   ("Value", "double", "#,0.00")], rows, [("Total", "SUM('Sample'[Value])", "#,0")])
     write_project(EX / "template-boreal", "Boreal", [p], BOREAL_THEME, "Boreal.json", {"Sample": sample},
                   images={"boreal-logo.png": png(64, 64, boreal_logo)})
 
@@ -666,8 +666,8 @@ def make_report():
             ("Region", "string", None), ("Channel", "string", None), ("Category", "string", None),
             ("Product", "string", None), ("Segment", "string", None), ("Customer", "string", None),
             ("Quantity", "int64", "0"), ("Amount", "double", "#,0.00")]
-    measures = [("Total Sales", "SUM(Sales[Amount])", "#,0"), ("Orders", "COUNTROWS(Sales)", "#,0"),
-                ("Avg Ticket", "DIVIDE([Total Sales], [Orders])", "#,0.00"), ("Units", "SUM(Sales[Quantity])", "#,0")]
+    measures = [("Total Sales", "SUM('Sales'[Amount])", "#,0"), ("Orders", "COUNTROWS('Sales')", "#,0"),
+                ("Avg Ticket", "DIVIDE([Total Sales], [Orders])", "#,0.00"), ("Units", "SUM('Sales'[Quantity])", "#,0")]
     write_project(EX / "report-sales", T, [o, pr, cu], CLASSIC_THEME, "Classic.json",
                   {"Sales": tmdl_table("Sales", cols, sales_rows(), measures)}, bookmarks=bookmarks)
 
@@ -777,7 +777,7 @@ def make_report_hub():
     o.add("gauge", gauge, (332, 248, 300, 300), z=420)
     o.add("by-status", chart("donutChart", col(T, "Status"), [meas(T, "Orders")], "Orders by status"),
           (648, 248, 616, 300), z=430)
-    o.add("by-owner", chart("barChart", col(T, "Owner"), [meas(T, "Hours")], "Hours by owner"),
+    o.add("by-owner", chart("barChart", col(T, "Owner"), [meas(T, "Total Hours")], "Hours by owner"),
           (16, 564, 1248, 330), z=440)
     open_bm = toggle_bookmark(o, "Show filters", "open", [o.visuals[n]["name"] for n in (name("hub-overview", "minus"),)],
                               [name("hub-overview", "plus")], {name("hub-overview", "panel"): False})
@@ -788,7 +788,7 @@ def make_report_hub():
     d = Page("hub-details", "Details", hidden=True, page_name="31415926535897932384")
     hub_header(d, [])
     d.add("slicer-site", slicer(T, "Site", "Site", fg="#334155"), (16, 72, 200, 56), z=200)
-    cols = [col(T, "Date"), col(T, "Site"), col(T, "Team"), col(T, "Owner"), col(T, "Status"), meas(T, "Hours")]
+    cols = [col(T, "Date"), col(T, "Site"), col(T, "Team"), col(T, "Owner"), col(T, "Status"), meas(T, "Total Hours")]
     views = [("all", "All orders", None), ("open", "Open orders", ["Open", "In progress", "Reopened"]),
              ("closed", "Closed orders", ["Closed"])]
     tables = []
@@ -833,12 +833,13 @@ def make_report_hub():
     cols_m = [("Date", "dateTime", "Short Date"), ("Month", "string", None), ("Site", "string", None),
               ("Team", "string", None), ("Status", "string", None), ("Priority", "string", None),
               ("Region", "string", None), ("Owner", "string", None), ("Hours", "double", "#,0.0")]
-    measures = [("Orders", "COUNTROWS(Work)", "#,0"),
-                ("Open", "CALCULATE(COUNTROWS(Work), Work[Status] <> \"Closed\")", "#,0"),
-                ("Closed", "CALCULATE(COUNTROWS(Work), Work[Status] = \"Closed\")", "#,0"),
+    # DAX reads an unquoted Work as a keyword ("the syntax for 'Work' is incorrect"): always quote it.
+    measures = [("Orders", "COUNTROWS('Work')", "#,0"),
+                ("Open", "CALCULATE(COUNTROWS('Work'), 'Work'[Status] <> \"Closed\")", "#,0"),
+                ("Closed", "CALCULATE(COUNTROWS('Work'), 'Work'[Status] = \"Closed\")", "#,0"),
                 ("Closed %", "DIVIDE([Closed], [Orders])", "0.0%"),
-                ("Hours", "SUM(Work[Hours])", "#,0.0"),
-                ("Last Date", "MAX(Work[Date])", "dd/MM/yyyy")]
+                ("Total Hours", "SUM('Work'[Hours])", "#,0.0"),
+                ("Last Date", "MAX('Work'[Date])", "dd/MM/yyyy")]
     icons = {"hub-icon-orders.png": png(48, 48, icon((14, 116, 144))),
              "hub-icon-open.png": png(48, 48, icon((217, 119, 6))),
              "hub-icon-closed.png": png(48, 48, icon((22, 163, 74)))}

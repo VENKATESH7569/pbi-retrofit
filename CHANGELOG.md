@@ -20,6 +20,10 @@
 - Examples: filter values are written as the official schema expects (Power BI Desktop refused
   report-hub); every example and the migration of each report with each template are now checked
   against the official schemas in CI.
+- `validate` and `audit` report a measure named like a column of its table or like another measure:
+  Power BI Desktop refuses to open such a model. The report-hub example had one and did not open.
+- Examples: DAX measures quote table names (`'Work'[Hours]`); Power BI Desktop read the bare name of
+  the report-hub table as a keyword and every measure failed.
 
 ## 0.1.0 (unreleased)
 

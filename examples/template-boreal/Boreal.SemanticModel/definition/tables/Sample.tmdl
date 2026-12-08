@@ -1,7 +1,7 @@
 table Sample
 	lineageTag: 663ea4fd-2ffd-5a26-bb0b-7a58c7777e25
 
-	measure Total = SUM(Sample[Value])
+	measure Total = SUM('Sample'[Value])
 		formatString: #,0
 		lineageTag: c153426c-bbd4-5314-b1e2-581db22c2b9d
 

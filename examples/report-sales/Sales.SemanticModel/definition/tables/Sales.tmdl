@@ -1,11 +1,11 @@
 table Sales
 	lineageTag: e7d028af-4a06-58a3-9fd2-dbc205170746
 
-	measure 'Total Sales' = SUM(Sales[Amount])
+	measure 'Total Sales' = SUM('Sales'[Amount])
 		formatString: #,0
 		lineageTag: c20679d8-8a76-5ea0-831d-fc11a10b625e
 
-	measure Orders = COUNTROWS(Sales)
+	measure Orders = COUNTROWS('Sales')
 		formatString: #,0
 		lineageTag: 1aef8c1a-4565-5e7c-afcf-7206c6a03214
 
@@ -13,7 +13,7 @@ table Sales
 		formatString: #,0.00
 		lineageTag: a40f2c28-b56a-5eff-95b8-a664f77433df
 
-	measure Units = SUM(Sales[Quantity])
+	measure Units = SUM('Sales'[Quantity])
 		formatString: #,0
 		lineageTag: d22b39c7-e947-515a-aa95-70c35471fbe8
 

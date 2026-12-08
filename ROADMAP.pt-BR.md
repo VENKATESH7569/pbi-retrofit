@@ -14,8 +14,10 @@ mão `examples/report-hub`, conferência dos schemas oficiais de todos os exempl
 
 Antes de marcar a 0.2.0:
 
-- [ ] Abrir `Hub.pbip` e `Boreal.pbip` no Power BI Desktop e passar o checklist do
+- [x] Abrir `Hub.pbip` e `Boreal.pbip` no Power BI Desktop e passar o checklist do
       [CONTRIBUTING](CONTRIBUTING.md#before-a-release-open-in-power-bi-desktop) ([#1](https://github.com/edneyroberto/pbi-retrofit/issues/1)).
+      O Desktop recusou o modelo do exemplo duas vezes (medida com o nome de uma coluna; nome de
+      tabela sem aspas que o DAX lê como palavra reservada); o `validate` e os testes agora pegam os dois.
 - [ ] Publicar no PyPI, para `pipx install pbi-retrofit` funcionar (hoje: instalação pelo GitHub) ([#2](https://github.com/edneyroberto/pbi-retrofit/issues/2)).
 
 ## Próxima: 0.3, facilitar a primeira migração

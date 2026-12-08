@@ -16,7 +16,7 @@ The exit code is 1 when there is at least one problem, so it can run in a pipeli
 
 | Code | Meaning |
 | --- | --- |
-| `ref` | A field that is not in the semantic model, a button that goes to a page or bookmark that does not exist, an image missing from `report.json`, a group that does not exist |
+| `ref` | A field that is not in the semantic model, a button that goes to a page or bookmark that does not exist, an image missing from `report.json`, a group that does not exist, a measure named like a column of its table or like another measure (Power BI Desktop will not open the model) |
 
 ## Warnings: probably not what the author wanted
 

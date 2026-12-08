@@ -1,15 +1,15 @@
 table Work
 	lineageTag: a88bbeed-1fce-53ac-a8a4-4683d4a21990
 
-	measure Orders = COUNTROWS(Work)
+	measure Orders = COUNTROWS('Work')
 		formatString: #,0
 		lineageTag: d49128de-3ba1-5911-817d-04c9b64fa059
 
-	measure Open = CALCULATE(COUNTROWS(Work), Work[Status] <> "Closed")
+	measure Open = CALCULATE(COUNTROWS('Work'), 'Work'[Status] <> "Closed")
 		formatString: #,0
 		lineageTag: 2aeb8f91-4b41-5628-896b-cbf6c252c623
 
-	measure Closed = CALCULATE(COUNTROWS(Work), Work[Status] = "Closed")
+	measure Closed = CALCULATE(COUNTROWS('Work'), 'Work'[Status] = "Closed")
 		formatString: #,0
 		lineageTag: 4e4fbfe4-0b18-546a-b568-c4733fa7d3fa
 
@@ -17,11 +17,11 @@ table Work
 		formatString: 0.0%
 		lineageTag: 5f0cb404-374e-5529-b7b6-cc1ae0c69b89
 
-	measure Hours = SUM(Work[Hours])
+	measure 'Total Hours' = SUM('Work'[Hours])
 		formatString: #,0.0
-		lineageTag: 2d11f873-70a9-5126-a653-26be9d3350a3
+		lineageTag: 3371b98f-6e2d-58a1-9a8d-93cb060907b2
 
-	measure 'Last Date' = MAX(Work[Date])
+	measure 'Last Date' = MAX('Work'[Date])
 		formatString: dd/MM/yyyy
 		lineageTag: d68d4aa6-55ba-5b1f-83d3-0d43817f9246
 

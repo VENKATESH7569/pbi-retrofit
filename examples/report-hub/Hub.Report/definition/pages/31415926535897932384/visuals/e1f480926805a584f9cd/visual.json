@@ -93,11 +93,11 @@
                       "Entity": "Work"
                     }
                   },
-                  "Property": "Hours"
+                  "Property": "Total Hours"
                 }
               },
-              "queryRef": "Work.Hours",
-              "nativeQueryRef": "Hours"
+              "queryRef": "Work.Total Hours",
+              "nativeQueryRef": "Total Hours"
             }
           ]
         }

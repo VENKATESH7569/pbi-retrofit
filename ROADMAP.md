@@ -14,8 +14,10 @@ Done: `audit`, `body: keep` for pages drawn by hand, the Boreal template, the ha
 
 Before tagging 0.2.0:
 
-- [ ] Open `Hub.pbip` and `Boreal.pbip` in Power BI Desktop and run the checklist in
+- [x] Open `Hub.pbip` and `Boreal.pbip` in Power BI Desktop and run the checklist in
       [CONTRIBUTING](CONTRIBUTING.md#before-a-release-open-in-power-bi-desktop) ([#1](https://github.com/edneyroberto/pbi-retrofit/issues/1)).
+      Desktop refused the example model twice (a measure named like a column; a bare table name
+      DAX reads as a keyword); `validate` and the tests now catch both.
 - [ ] Publish on PyPI, so `pipx install pbi-retrofit` works (today: install from GitHub) ([#2](https://github.com/edneyroberto/pbi-retrofit/issues/2)).
 
 ## Next: 0.3, make the first migration easier

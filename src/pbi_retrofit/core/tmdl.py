@@ -43,6 +43,21 @@ def read_model(model_dir: Path) -> dict[str, dict[str, set[str]]]:
     return tables
 
 
+def name_clashes(model: dict) -> list[tuple[str, str, str]]:
+    """Names the Analysis Services engine refuses, as (table, name, reason): a measure named like a column of
+    its own table, or two measures with the same name anywhere in the model. Desktop will not open such a model."""
+    out, seen = [], {}
+    for table, t in model.items():
+        for name in sorted(t["measure"] & t["column"]):
+            out.append((table, name, "column"))
+        for name in sorted(t["measure"]):
+            key = name.casefold()
+            if key in seen and seen[key] != table:
+                out.append((table, name, seen[key]))
+            seen.setdefault(key, table)
+    return out
+
+
 def data_type(model: dict, table: str, name: str) -> str | None:
     return model.get(table, {}).get("types", {}).get(name)
 

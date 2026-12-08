@@ -16,7 +16,7 @@ O código de saída é 1 quando há pelo menos um problema, então dá para usar
 
 | Código | Significado |
 | --- | --- |
-| `ref` | Campo que não está no modelo semântico, botão que leva a página ou bookmark que não existe, imagem que falta no `report.json`, grupo que não existe |
+| `ref` | Campo que não está no modelo semântico, botão que leva a página ou bookmark que não existe, imagem que falta no `report.json`, grupo que não existe, medida com o mesmo nome de uma coluna da sua tabela ou de outra medida (o Power BI Desktop não abre o modelo) |
 
 ## Avisos: provavelmente não é o que o autor queria
 

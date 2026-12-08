@@ -7,18 +7,18 @@ ensinam algo; dentro de cada seção, a ordem é a ordem em que faríamos. Cada 
 comente nela antes de começar, para duas pessoas não construírem a mesma coisa. Ideias que não estão
 aqui são bem-vindas como [novas issues](https://github.com/edneyroberto/pbi-retrofit/issues/new/choose).
 
-## Agora: 0.2 (não lançada)
+## Feito: 0.2.0 (no PyPI desde 08/12/2026)
 
-Pronto: `audit`, `body: keep` para páginas desenhadas à mão, o modelo Boreal, o exemplo desenhado à
+Nela: `audit`, `body: keep` para páginas desenhadas à mão, o modelo Boreal, o exemplo desenhado à
 mão `examples/report-hub`, conferência dos schemas oficiais de todos os exemplos no CI.
 
-Antes de marcar a 0.2.0:
+Checagens da versão:
 
 - [x] Abrir `Hub.pbip` e `Boreal.pbip` no Power BI Desktop e passar o checklist do
       [CONTRIBUTING](CONTRIBUTING.md#before-a-release-open-in-power-bi-desktop) ([#1](https://github.com/edneyroberto/pbi-retrofit/issues/1)).
       O Desktop recusou o modelo do exemplo duas vezes (medida com o nome de uma coluna; nome de
       tabela sem aspas que o DAX lê como palavra reservada); o `validate` e os testes agora pegam os dois.
-- [ ] Publicar no PyPI, para `pipx install pbi-retrofit` funcionar (hoje: instalação pelo GitHub) ([#2](https://github.com/edneyroberto/pbi-retrofit/issues/2)).
+- [x] Publicar no PyPI, para `pipx install pbi-retrofit` funcionar ([#2](https://github.com/edneyroberto/pbi-retrofit/issues/2)).
 
 ## Próxima: 0.3, facilitar a primeira migração
 

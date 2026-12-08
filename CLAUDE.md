@@ -76,7 +76,9 @@ then rebuild the structure that broke (never its content) in `examples/report-hu
 
 ## Where things stand
 
-Version 0.2.0, not released (0.1.0 never was either). The repository is public and open to
+Version 0.2.0 is on PyPI (`pipx install pbi-retrofit`), published by `.github/workflows/publish.yml`
+when a GitHub release is created; see "Releasing" in [CONTRIBUTING.md](CONTRIBUTING.md). Work after it
+goes under a new `Unreleased` section of the CHANGELOG. The repository is public and open to
 contributions: [ROADMAP.md](ROADMAP.md) holds what comes next and in which order; keep it up to date
 when an item is done or a real report teaches something new. Issue templates ask for structure,
 never for a real report.

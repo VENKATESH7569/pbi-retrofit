@@ -7,18 +7,18 @@ something; the order inside each section is the order we would do them in. Every
 comment on it before starting, so two people do not build the same thing. Ideas that are not here
 are welcome as [new issues](https://github.com/edneyroberto/pbi-retrofit/issues/new/choose).
 
-## Now: 0.2 (unreleased)
+## Done: 0.2.0 (on PyPI since 2026-12-08)
 
-Done: `audit`, `body: keep` for pages drawn by hand, the Boreal template, the hand-made example
+In it: `audit`, `body: keep` for pages drawn by hand, the Boreal template, the hand-made example
 `examples/report-hub`, official schema checks of every example in CI.
 
-Before tagging 0.2.0:
+Release checks:
 
 - [x] Open `Hub.pbip` and `Boreal.pbip` in Power BI Desktop and run the checklist in
       [CONTRIBUTING](CONTRIBUTING.md#before-a-release-open-in-power-bi-desktop) ([#1](https://github.com/edneyroberto/pbi-retrofit/issues/1)).
       Desktop refused the example model twice (a measure named like a column; a bare table name
       DAX reads as a keyword); `validate` and the tests now catch both.
-- [ ] Publish on PyPI, so `pipx install pbi-retrofit` works (today: install from GitHub) ([#2](https://github.com/edneyroberto/pbi-retrofit/issues/2)).
+- [x] Publish on PyPI, so `pipx install pbi-retrofit` works ([#2](https://github.com/edneyroberto/pbi-retrofit/issues/2)).
 
 ## Next: 0.3, make the first migration easier
 

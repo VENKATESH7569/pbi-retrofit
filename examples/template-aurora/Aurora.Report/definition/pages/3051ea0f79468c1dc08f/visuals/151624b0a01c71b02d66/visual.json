@@ -162,10 +162,8 @@
                         "Values": [
                           [
                             {
-                              "expr": {
-                                "Literal": {
-                                  "Value": "'A'"
-                                }
+                              "Literal": {
+                                "Value": "'A'"
                               }
                             }
                           ]

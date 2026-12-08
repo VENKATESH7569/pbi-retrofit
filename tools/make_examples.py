@@ -175,6 +175,16 @@ def button(label, fill, fg, tag=None, radius=8, line=None):
         "drillFilterOtherVisuals": True}
 
 
+def with_link(v, kind, target=None):
+    props = {"show": B(True), "type": S(kind)}
+    if kind == "Bookmark":
+        props["bookmark"] = S(target)
+    elif kind == "PageNavigation":
+        props["navigationSection"] = S(target)
+    v.setdefault("visualContainerObjects", {})["visualLink"] = [{"properties": props}]
+    return v
+
+
 def slicer(entity, column, header, mode="Dropdown", tag=None, fg="#3B4252", sync=None, selection=None,
            header_show=True):
     v = {"visualType": "slicer",
@@ -196,7 +206,7 @@ def slicer(entity, column, header, mode="Dropdown", tag=None, fg="#3B4252", sync
             "Version": 2, "From": [{"Name": "s", "Entity": entity, "Type": 0}],
             "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}},
                                                                         "Property": column}}],
-                                            "Values": [[L(f"'{x}'")] for x in selection]}}}]}}}}]
+                                            "Values": [[{"Literal": {"Value": f"'{x}'"}}] for x in selection]}}}]}}}}]
     if sync:
         v["syncGroup"] = {"groupName": sync, "fieldChanges": True, "filterChanges": True}
     return v
@@ -411,7 +421,7 @@ def make_template():
           parent="filter-bar", z=2000)
     p.add("less", button("- Fewer filters", "#2E3B5E", "#FFFFFF", tag="less-filters"), (824, 90, 128, 28),
           parent="filter-bar", z=2100, hidden=True)
-    p.add("apply", button("Apply filters", "#FFFFFF", VIOLET, tag="apply-filters", line=VIOLET), (824, 124, 128, 28),
+    p.add("apply", with_link(button("Apply filters", "#FFFFFF", VIOLET, tag="apply-filters", line=VIOLET), "ApplyAllSlicers"), (824, 124, 128, 28),
           parent="filter-bar", z=2200)
     p.add("date-label", textbox("Date", 11, INK, tag="slicer-date-label"), (976, 74, 280, 38), parent="filter-bar", z=2300)
     p.add("date", slicer("Sample", "Date", "Date", mode="Between", tag="slicer-date", header_show=False),
@@ -515,7 +525,7 @@ def make_template_boreal():
           parent="filter-bar", z=2000)
     p.add("less", button("- Fewer filters", PINE, "#FFFFFF", tag="less-filters"), (800, 80, 132, 28),
           parent="filter-bar", z=2100, hidden=True)
-    p.add("apply", button("Apply filters", AMBER, SLATE, tag="apply-filters"), (800, 114, 132, 28),
+    p.add("apply", with_link(button("Apply filters", AMBER, SLATE, tag="apply-filters"), "ApplyAllSlicers"), (800, 114, 132, 28),
           parent="filter-bar", z=2200)
     p.add("date-label", textbox("Period", 11, SLATE, tag="slicer-date-label"), (1074, 66, 260, 38),
           parent="filter-bar", z=2300)
@@ -677,16 +687,6 @@ REGIONS_HUB = ["North", "Center", "South"]
 OWNERS = ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fabio", "Gil", "Helena", "Igor", "Julia", "Kai", "Lia"]
 
 
-def with_link(v, kind, target=None):
-    props = {"show": B(True), "type": S(kind)}
-    if kind == "Bookmark":
-        props["bookmark"] = S(target)
-    elif kind == "PageNavigation":
-        props["navigationSection"] = S(target)
-    v.setdefault("visualContainerObjects", {})["visualLink"] = [{"properties": props}]
-    return v
-
-
 def label_box(title, size=11, fg="#334155"):
     """A text box with no text whose title shows the words (seen in real reports)."""
     v = textbox("", size, fg)
@@ -701,7 +701,7 @@ def visual_filter(entity, column, values):
                                     "Where": [{"Condition": {"In": {
                                         "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "w"}},
                                                                     "Property": column}}],
-                                        "Values": [[L(f"'{x}'")] for x in values]}}}]}}]}
+                                        "Values": [[{"Literal": {"Value": f"'{x}'"}}] for x in values]}}}]}}]}
 
 
 def toggle_bookmark(page, label, key, show, hide, groups=None):

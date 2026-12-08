@@ -665,7 +665,12 @@ class LayoutMigration:
             toggle = self._panel(B, page, more, panel, slots[0], plus["name"], minus["name"])
         if apply_btn:
             rx, ry = self._rel(apply_btn, FB)
-            B.add(B.clone(apply_btn.visual, "apply-filters"), rx, ry, apply_btn.box[2], apply_btn.box[3], g, 6000)
+            av = B.clone(apply_btn.visual, "apply-filters")
+            vco = av["visual"].setdefault("visualContainerObjects", {})
+            link = (vco.get("visualLink") or [{}])[0].get("properties", {})
+            if literal_value(link.get("type")) != "ApplyAllSlicers":     # a sample button may have no action
+                vco["visualLink"] = [{"properties": {"show": lit("true"), "type": lit("'ApplyAllSlicers'")}}]
+            B.add(av, rx, ry, apply_btn.box[2], apply_btn.box[3], g, 6000)
 
         note_text = pc.get("note", self.report_cfg.get("note"))
         if note_text and T.first("note"):

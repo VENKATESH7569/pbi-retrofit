@@ -51,7 +51,7 @@ def test_warnings(report_copy):
     selection = {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": "Sales", "Type": 0}],
                             "Where": [{"Condition": {"In": {"Expressions": [{"Column": {
                                 "Expression": {"SourceRef": {"Source": "s"}}, "Property": "Region"}}],
-                                "Values": [[lit("'North'")]]}}}]}}
+                                "Values": [[{"Literal": {"Value": "'North'"}}]]}}}]}}
     # a hidden slicer that still filters, a chart crossing the page edge, a one-value card shown twice
     edit("f871163b63f4ff2d4987", lambda v: (v.update(isHidden=True),
                                             v["visual"]["objects"].setdefault("general", []).append({"properties": selection})))

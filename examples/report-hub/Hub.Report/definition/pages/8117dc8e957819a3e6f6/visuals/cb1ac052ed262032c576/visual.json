@@ -105,10 +105,8 @@
                   "Values": [
                     [
                       {
-                        "expr": {
-                          "Literal": {
-                            "Value": "'North'"
-                          }
+                        "Literal": {
+                          "Value": "'North'"
                         }
                       }
                     ]
@@ -160,10 +158,8 @@
                   "Values": [
                     [
                       {
-                        "expr": {
-                          "Literal": {
-                            "Value": "'Low'"
-                          }
+                        "Literal": {
+                          "Value": "'Low'"
                         }
                       }
                     ]

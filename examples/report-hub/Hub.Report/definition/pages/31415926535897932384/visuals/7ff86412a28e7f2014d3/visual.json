@@ -197,10 +197,8 @@
                   "Values": [
                     [
                       {
-                        "expr": {
-                          "Literal": {
-                            "Value": "'Closed'"
-                          }
+                        "Literal": {
+                          "Value": "'Closed'"
                         }
                       }
                     ]

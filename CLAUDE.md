@@ -43,6 +43,15 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # once
 .venv/bin/pbi-retrofit run examples/recipe.yaml --force      # migrate the example into examples/out/
 ```
 
+Before asking for a check in Power BI Desktop, run the tests against the official schemas: Desktop
+refuses a file that does not match them, and that is cheaper to find here.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/json-schemas ../ms-schemas
+git -C ../ms-schemas sparse-checkout set fabric/item/report
+PBI_RETROFIT_SCHEMAS=../ms-schemas .venv/bin/pytest -q
+```
+
 CI (`.github/workflows/tests.yml`) also checks the official PBIR schemas, that `examples/` matches
 `tools/make_examples.py` byte for byte, and the example recipe. If template sizes change, update
 the page heights in `test_golden_layout`.

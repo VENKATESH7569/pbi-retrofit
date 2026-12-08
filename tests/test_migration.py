@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from pathlib import Path
+
 from conftest import LAYOUT, REPORT, SCHEMAS, TEMPLATE
 from pbi_retrofit.cli import _migrate
 from pbi_retrofit.core.project import Project
@@ -270,3 +272,31 @@ def test_subtabs_fit_the_page(tmp_path):
     for pg in Project.open(rep_dir).pages:
         assert all(pg.absolute(v)[0] + v["position"]["width"] <= pg.meta["width"] + 0.5 for v in pg.visuals.values())
     assert any("sub-tabs do not fit" in w for r in results for w in r.warnings)
+
+
+@pytest.mark.skipif(not SCHEMAS, reason="needs a local copy of the official schemas (PBI_RETROFIT_SCHEMAS)")
+def test_examples_and_migrations_match_official_schemas(tmp_path):
+    """Power BI Desktop refuses files that do not match its schemas: check every example and the
+    migration of each report with each template, not only the main migration."""
+    from pbi_retrofit.validate import schemas
+    examples = TEMPLATE.parent
+    projects = [Project.open(examples / n) for n in ("template-aurora", "template-boreal", "report-sales", "report-hub")]
+    checked = [(p.report_dir, schemas(p.report_dir, Path(SCHEMAS))) for p in projects]
+    from pbi_retrofit.inventory import draft_layout
+    hub_layout = tmp_path / "hub.yaml"
+    hub_layout.write_text(draft_layout(projects[3]), encoding="utf-8")
+    for tpl in ("template-aurora", "template-boreal"):
+        for rep, lay in ((REPORT, LAYOUT), (examples / "report-hub", hub_layout)):
+            rep_dir, _ = _migrate(examples / tpl, rep, str(lay), tmp_path / f"{tpl}-{rep.name}", "en")
+            checked.append((rep_dir, schemas(rep_dir, Path(SCHEMAS))))
+    errors = {str(d): e for d, (_, e) in checked if e}
+    assert errors == {}
+
+
+def test_apply_filters_button_applies(migrated):
+    """The sample button of a template may have no action: the migrated one always applies the slicers."""
+    _, rep_dir, _ = migrated
+    for pg in Project.open(rep_dir).pages:
+        applies = [v for v in pg.visuals.values() if "ApplyAllSlicers" in json.dumps(
+            v.get("visual", {}).get("visualContainerObjects", {}).get("visualLink", []))]
+        assert len(applies) == 1, pg.display_name

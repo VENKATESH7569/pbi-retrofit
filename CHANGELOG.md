@@ -15,6 +15,11 @@
 - Text height estimate: trailing empty paragraphs are not lines, unsized runs follow their
   paragraph, field values count as short text. Multi-value cards are not reported for showing a
   title and labels.
+- The apply-filters button of a migrated report always applies the slicers, even when the
+  template's sample button has no action.
+- Examples: filter values are written as the official schema expects (Power BI Desktop refused
+  report-hub); every example and the migration of each report with each template are now checked
+  against the official schemas in CI.
 
 ## 0.1.0 (unreleased)
 

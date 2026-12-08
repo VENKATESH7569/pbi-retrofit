@@ -4,7 +4,7 @@
 Header, tabs, filter bar, KPI cards, containers and theme change. Queries, filters, slicer
 behaviour and interactions stay the same. Nothing is sent anywhere.
 
-[Português](README.pt-BR.md) · [Architecture](ARCHITECTURE.md) · [Template tags](docs/en/template-tags.md) · [Layout file](docs/en/layout.md)
+[Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Template tags](docs/en/template-tags.md) · [Layout file](docs/en/layout.md)
 
 ---
 
@@ -39,12 +39,14 @@ pbi-retrofit splits the work in two:
 
 Python 3.10 or newer.
 
+Not on PyPI yet: install from GitHub.
+
 ```bash
-pipx install pbi-retrofit            # or: uv tool install pbi-retrofit
+pipx install git+https://github.com/edneyroberto/pbi-retrofit   # or: uv tool install git+https://...
 pipx inject pbi-retrofit jsonschema  # optional: validates layout files and the official PBIR schemas
 ```
 
-From a clone: `pip install -e ".[dev]"`.
+From a clone: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`.
 
 ## Quick start with the examples (5 minutes)
 

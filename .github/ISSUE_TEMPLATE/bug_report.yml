@@ -1,0 +1,40 @@
+name: Bug report / Problema
+description: Something went wrong with a migration, the audit or the layout draft.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach a real report, not even "without data".** A PBIP holds server names, internal
+        URLs, people's names and saved filter values. Describe the structure instead (visual types,
+        positions, groups, bookmarks), or attach `inventory.json` made with `--anonymize` after reading it.
+        If you can, rebuild the case with the fictitious examples in `examples/`.
+
+        **Não anexe um relatório real, nem "sem dados".** Descreva a estrutura ou anexe um
+        `inventory.json` feito com `--anonymize`, depois de lê-lo.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / O que aconteceu
+      description: The command you ran and what you saw (paste the output or RETROFIT-REPORT.md, without real names).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected / O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: structure
+    attributes:
+      label: Structure of the page or visual / Estrutura da página ou visual
+      description: Visual types, sizes, groups, hidden visuals, bookmarks. Fictitious names only.
+  - type: input
+    id: version
+    attributes:
+      label: Versions / Versões
+      description: "pbi-retrofit --version, Power BI Desktop version, operating system"
+      placeholder: "pbi-retrofit 0.2.0, Power BI Desktop 2.152 (March 2026), Windows 11"
+    validations:
+      required: true

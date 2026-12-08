@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Privacy or security problem / Problema de privacidade ou segurança
+    url: https://github.com/edneyroberto/pbi-retrofit/security/advisories/new
+    about: Report privately, not in a public issue. / Relate de forma privada, não numa issue pública.

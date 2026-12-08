@@ -3,6 +3,9 @@
 Thanks for helping. Contributions in English or Portuguese are welcome.
 *Contribuições em português ou inglês são bem-vindas.*
 
+What to work on: see the [roadmap](ROADMAP.md) ([português](ROADMAP.pt-BR.md)). Open or comment on an
+issue before starting something big, so two people do not build the same thing.
+
 ## The one rule
 
 **Never commit a real report**, not even a small one, not even "without data". A PBIP holds server

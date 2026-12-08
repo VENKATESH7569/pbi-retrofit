@@ -69,14 +69,14 @@ then rebuild the structure that broke (never its content) in `examples/report-hu
 
 ## Git
 
-- Branch `main`, remote `github.com/edneyroberto/pbi-retrofit` (private for now).
+- Branch `main`, remote `github.com/edneyroberto/pbi-retrofit` (public: everything committed is visible to anyone).
 - Commit or push only when asked. Commits carry no `Co-Authored-By: Claude` line and PRs no
   "Generated with Claude Code" line.
 - Before committing, check that `git status` shows no report, inventory or layout file.
 
 ## Where things stand
 
-Version 0.2.0, not released (0.1.0 never was either). Done in 0.2: `audit`, `examples/report-hub`,
-`body: keep`, the Boreal template. Next, in order: open the new examples in Power BI Desktop
-(`Hub.pbip`, `Boreal.pbip`), publish on PyPI (the name `pbi-retrofit` was free in Nov 2026), a local
-MCP server and `theme-swap`. Make the repository public once the README reads well to outsiders.
+Version 0.2.0, not released (0.1.0 never was either). The repository is public and open to
+contributions: [ROADMAP.md](ROADMAP.md) holds what comes next and in which order; keep it up to date
+when an item is done or a real report teaches something new. Issue templates ask for structure,
+never for a real report.

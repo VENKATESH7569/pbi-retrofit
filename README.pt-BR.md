@@ -4,7 +4,7 @@
 Cabeçalho, abas, barra de filtros, cartões de indicadores, contêineres e tema mudam. Consultas,
 filtros, comportamento dos slicers e interações continuam iguais. Nada é enviado para fora.
 
-[English](README.md) · [Arquitetura](ARCHITECTURE.md) · [Tags do modelo](docs/pt-BR/tags-do-modelo.md) · [Arquivo de layout](docs/pt-BR/layout.md)
+[English](README.md) · [Roadmap](ROADMAP.pt-BR.md) · [Como contribuir](CONTRIBUTING.md) · [Arquitetura](ARCHITECTURE.md) · [Tags do modelo](docs/pt-BR/tags-do-modelo.md) · [Arquivo de layout](docs/pt-BR/layout.md)
 
 ---
 
@@ -40,12 +40,14 @@ O pbi-retrofit divide o trabalho em dois:
 
 Python 3.10 ou mais novo.
 
+Ainda não está no PyPI: instale pelo GitHub.
+
 ```bash
-pipx install pbi-retrofit            # ou: uv tool install pbi-retrofit
+pipx install git+https://github.com/edneyroberto/pbi-retrofit   # ou: uv tool install git+https://...
 pipx inject pbi-retrofit jsonschema  # opcional: valida o layout e os schemas oficiais do PBIR
 ```
 
-A partir de um clone: `pip install -e ".[dev]"`.
+A partir de um clone: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`.
 
 ## Começo rápido com os exemplos (5 minutos)
 

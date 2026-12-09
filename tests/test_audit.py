@@ -5,6 +5,7 @@ import json
 from conftest import EXAMPLES, REPORT
 from pbi_retrofit.audit import audit
 from pbi_retrofit.cli import main
+from pbi_retrofit.core.expr import lit
 from pbi_retrofit.core.project import Project
 
 HUB = EXAMPLES / "report-hub"
@@ -51,6 +52,36 @@ def test_partial_sync(report_copy):
     for _, other in region[1:]:
         del other["syncGroup"]
     assert not notes()  # independent slicers alone are fine
+
+
+def test_button_no_action(report_copy):
+    project = Project.open(report_copy)
+    page = project.pages[0]
+    button = next(v for v in page.visuals.values() if "visual" in v and not v.get("parentGroupName"))
+    button["visual"] = {"visualType": "actionButton"}
+    button["isHidden"] = False
+
+    def warnings():
+        return [f for f in audit(project) if f.code == "button_no_action"]
+
+    warning, = warnings()
+    assert (warning.level, warning.page) == ("warning", page.display_name)
+    props = {"show": lit("false"), "type": lit("'Back'")}
+    button["visual"]["visualContainerObjects"] = {"visualLink": [{"properties": props}]}
+    assert warnings() == [warning]
+    button["isHidden"] = True
+    assert not warnings()
+    button["isHidden"] = False
+    props["show"] = lit("true")
+    assert not warnings()
+    objects = button["visual"]["visualContainerObjects"]
+    for malformed in ({"properties": props}, None, ["bad", {"properties": None}]):
+        objects["visualLink"] = malformed
+        assert warnings() == [warning]
+    objects["visualLink"] = [None, {"properties": props}]
+    assert not warnings()  # one valid link is enough
+    del props["type"]
+    assert warnings() == [warning]  # enabled without an action type
 
 
 def test_hub_example_notes_only():

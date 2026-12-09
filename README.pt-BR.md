@@ -83,9 +83,10 @@ pbi-retrofit --lang pt audit ./MeuRelatorio     # --json para ferramentas, -o au
 
 *Problemas* são referências quebradas (campos, links, bookmarks, imagens). *Avisos* são texto que
 não cabe, cards que mostram o nome duas vezes, visuais que passam da borda da página, slicers ocultos
-que ainda filtram, bookmarks que não apontam para nada. *Observações* são bom saber antes de mexer:
-visuais cobertos por outros, páginas desenhadas à mão, conteúdo que depende do tema, slicers independentes
-cujo campo está sincronizado em outras páginas. O código de saída é 1 quando há problemas. Veja [auditoria](docs/pt-BR/auditoria.md).
+que ainda filtram, bookmarks que não apontam para nada, botões visíveis sem ação ou com a ação
+desativada. *Observações* são bom saber antes de mexer: visuais cobertos por outros, páginas
+desenhadas à mão, conteúdo que depende do tema, slicers independentes cujo campo está sincronizado
+em outras páginas. O código de saída é 1 quando há problemas. Veja [auditoria](docs/pt-BR/auditoria.md).
 
 ## Com os seus relatórios
 

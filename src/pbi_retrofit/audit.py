@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from .core.aliases import kind, page_aliases
+from .core.expr import literal_value
 from .core.fit import card_shows_title_and_label, textbox_too_short
 from .core.project import Project
 from .inventory import _composed, _hidden_behind, _is_hidden
@@ -36,6 +37,18 @@ class Finding:
 
 def _slicer_has_selection(v: dict) -> bool:
     return any("filter" in e.get("properties", {}) for e in v.get("visual", {}).get("objects", {}).get("general", []))
+
+
+def _button_has_action(v: dict) -> bool:
+    objects = v["visual"].get("visualContainerObjects")
+    links = objects.get("visualLink") if isinstance(objects, dict) else None
+    if not isinstance(links, list):
+        return False
+    for link in links:
+        props = link.get("properties") if isinstance(link, dict) else None
+        if isinstance(props, dict) and props.get("type") and literal_value(props.get("show")) not in ("false", False):
+            return True
+    return False
 
 
 def audit(project: Project) -> list[Finding]:
@@ -81,6 +94,8 @@ def audit(project: Project) -> list[Finding]:
                 elif fields:
                     unsynced_slicers.append((p.name, page, alias, fields))
             if not hidden:
+                if kind(v) == "button" and not _button_has_action(v):
+                    out.append(Finding("warning", "button_no_action", page, alias))
                 x, y = p.absolute(v)
                 w, h = v["position"].get("width", 0), v["position"].get("height", 0)
                 if x < -EDGE or y < -EDGE or x + w > width + EDGE or y + h > height + EDGE:

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The audit names the pages where an independent slicer’s field is synced.
+- The audit warns about visible buttons with missing or disabled actions.
 
 ## 0.2.1 (2026-12-14)
 

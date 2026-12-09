@@ -79,6 +79,8 @@ provavelmente errado, sem alterar nada.
 pbi-retrofit --lang pt audit ./MeuRelatorio     # --json para ferramentas, -o auditoria.txt para guardar
 ```
 
+A auditoria também avisa quando um botão visível está sem ação ou com a ação desativada.
+
 *Problemas* são referências quebradas (campos, links, bookmarks, imagens). *Avisos* são texto que
 não cabe, cards que mostram o nome duas vezes, visuais que passam da borda da página, slicers ocultos
 que ainda filtram, bookmarks que não apontam para nada. *Observações* são bom saber antes de mexer:

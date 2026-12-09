@@ -26,6 +26,7 @@ O código de saída é 1 quando há pelo menos um problema, então dá para usar
 | `card_label` | Card de um valor mostra o título do visual e também o próprio rótulo: o nome aparece duas vezes |
 | `outside` | Visual visível passa da borda da página: fica cortado, ou a página estica ao exportar |
 | `hidden_filter` | Slicer oculto (ou num grupo oculto) com seleção salva: filtra a página e quem lê não vê |
+| `button_no_action` | Este botão visível não tem ação ou está com a ação desativada |
 | `orphan` | Bookmark aponta para página ou visuais que não existem mais |
 
 ## Observações: bom saber antes de mexer

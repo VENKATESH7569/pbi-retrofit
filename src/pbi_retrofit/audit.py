@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from .core.aliases import kind, page_aliases
+from .core.expr import literal_value
 from .core.fit import card_shows_title_and_label, textbox_too_short
 from .core.project import Project
 from .inventory import _composed, _hidden_behind, _is_hidden
@@ -69,6 +70,11 @@ def audit(project: Project) -> list[Finding]:
                 out.append(Finding("warning", "card_label", page, alias))
             hidden = _is_hidden(p, v)
             if not hidden:
+                if kind(v) == "button":
+                    links = v["visual"].get("visualContainerObjects", {}).get("visualLink", [])
+                    if not links or all(literal_value(link.get("properties", {}).get("show")) in ("false", False)
+                                        for link in links):
+                        out.append(Finding("warning", "button_no_action", page, alias))
                 x, y = p.absolute(v)
                 w, h = v["position"].get("width", 0), v["position"].get("height", 0)
                 if x < -EDGE or y < -EDGE or x + w > width + EDGE or y + h > height + EDGE:

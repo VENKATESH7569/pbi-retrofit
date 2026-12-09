@@ -26,6 +26,7 @@ The exit code is 1 when there is at least one problem, so it can run in a pipeli
 | `card_label` | A one-value card shows the visual title and also its own label: the name appears twice |
 | `outside` | A visible visual crosses the page edge: it is cut, or the page stretches when exported |
 | `hidden_filter` | A hidden slicer (or a slicer in a hidden group) has a saved selection: it filters the page and readers cannot see it |
+| `button_no_action` | This visible button has no action or its action is turned off |
 | `orphan` | A bookmark points to a page or visuals that no longer exist |
 
 ## Notes: worth knowing before a change

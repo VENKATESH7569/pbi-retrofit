@@ -5,6 +5,7 @@ import json
 from conftest import EXAMPLES, REPORT
 from pbi_retrofit.audit import audit
 from pbi_retrofit.cli import main
+from pbi_retrofit.core.expr import lit
 from pbi_retrofit.core.project import Project
 
 HUB = EXAMPLES / "report-hub"
@@ -28,6 +29,28 @@ def test_sales_example_problems():
     assert ("ref", "Overview", "chart-discount-rate") in problems                 # field that does not exist
     assert any(p and p.startswith("bookmark Old view") for _, p, _ in problems)   # bookmark of a removed page
     assert not any(c == "orphan" for c, _, _ in codes(found))                     # reported once, as a problem
+
+
+def test_button_no_action(report_copy):
+    project = Project.open(report_copy)
+    page = project.pages[0]
+    button = next(v for v in page.visuals.values() if "visual" in v and not v.get("parentGroupName"))
+    button["visual"] = {"visualType": "actionButton"}
+    button["isHidden"] = False
+
+    def warnings():
+        return [f for f in audit(project) if f.code == "button_no_action"]
+
+    warning, = warnings()
+    assert (warning.level, warning.page) == ("warning", page.display_name)
+    props = {"show": lit("false"), "type": lit("'Back'")}
+    button["visual"]["visualContainerObjects"] = {"visualLink": [{"properties": props}]}
+    assert warnings() == [warning]
+    button["isHidden"] = True
+    assert not warnings()
+    button["isHidden"] = False
+    props["show"] = lit("true")
+    assert not warnings()
 
 
 def test_hub_example_notes_only():

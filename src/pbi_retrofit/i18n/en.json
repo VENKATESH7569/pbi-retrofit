@@ -36,6 +36,7 @@
   "audit.reason.grid": "many cards",
   "audit.reason.stack": "visuals stacked and switched",
   "audit.reason.bookmarks": "buttons that open bookmarks",
+  "audit.button_no_action": "This visible button has no action or its action is turned off",
   "audit.orphan": "bookmark '{bookmark}' points to a page or visuals that no longer exist",
   "audit.theme": "{count} visuals take part of their content from the theme (for example \"value (percent)\" labels): a theme change would alter them (migrate keeps them)",
   "audit.nofields": "fields were not checked: the semantic model is not next to the report"

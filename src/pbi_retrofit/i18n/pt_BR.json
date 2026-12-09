@@ -36,6 +36,7 @@
   "audit.reason.grid": "muitos cards",
   "audit.reason.stack": "visuais sobrepostos e alternados",
   "audit.reason.bookmarks": "botões que abrem bookmarks",
+  "audit.button_no_action": "Este botão visível não tem ação ou está com a ação desativada",
   "audit.orphan": "bookmark '{bookmark}' aponta para página ou visuais que não existem mais",
   "audit.theme": "{count} visuais tiram parte do conteúdo do tema (por exemplo, rótulos \"valor (percentual)\"): uma troca de tema os mudaria (o migrate os preserva)",
   "audit.nofields": "campos não checados: o modelo semântico não está junto do relatório"

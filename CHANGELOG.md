@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The audit also warns about visible buttons with missing or disabled actions.
+
 ## 0.2.0 (2026-12-08)
 
 First version on PyPI: `pipx install pbi-retrofit`.

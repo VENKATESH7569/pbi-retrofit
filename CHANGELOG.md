@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The audit names the pages where an independent slicer’s field is synced.
+
 ## 0.2.1 (2026-12-14)
 
 Windows: a step-by-step guide, checked by CI on Windows.

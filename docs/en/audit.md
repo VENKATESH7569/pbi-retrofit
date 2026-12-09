@@ -32,6 +32,7 @@ The exit code is 1 when there is at least one problem, so it can run in a pipeli
 
 | Code | Meaning |
 | --- | --- |
+| `partial_sync` | independent slicer, but the same field is synced on other pages: readers may expect the filter to follow them |
 | `covered` | A data visual is fully covered by another one: readers never see it |
 | `composed` | The page is drawn by hand (many cards, stacked visuals, buttons opening bookmarks): a migration should keep its body (`body: keep`) |
 | `theme` | Visuals take part of their content from the theme (for example "value (percent)" labels): a theme change would alter them. `migrate` keeps them |

@@ -82,8 +82,8 @@ pbi-retrofit audit ./MyReport            # add --json for tools, -o audit.txt to
 *Problems* are broken references (fields, links, bookmarks, images). *Warnings* are text that does
 not fit, cards that show their name twice, visuals crossing the page edge, hidden slicers that still
 filter, bookmarks pointing nowhere. *Notes* are worth knowing before a change: visuals covered by
-others, pages drawn by hand, content that depends on the theme. The exit code is 1 when there are
-problems. See [audit](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/audit.md).
+others, pages drawn by hand, content that depends on the theme, independent slicers whose field
+is synced on other pages. The exit code is 1 when there are problems. See [audit](https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/audit.md).
 
 ## Your own reports
 

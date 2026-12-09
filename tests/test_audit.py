@@ -30,6 +30,29 @@ def test_sales_example_problems():
     assert not any(c == "orphan" for c, _, _ in codes(found))                     # reported once, as a problem
 
 
+def test_partial_sync(report_copy):
+    project = Project.open(report_copy)
+    region = [(page, v["visual"]) for page in project.pages for v in page.visuals.values()
+              if v.get("visual", {}).get("syncGroup", {}).get("groupName") == "region"]
+    page, slicer = region[0]
+
+    def notes():
+        return [f for f in audit(project) if f.code == "partial_sync"]
+
+    assert not notes()
+    del slicer["syncGroup"]
+    finding, = notes()
+    assert (finding.level, finding.page) == ("note", page.display_name)
+    assert finding.detail == {"pages": "Products, Customers"}  # report order, not alphabetical
+    # Hidden slicers can still filter the page independently.
+    container = next(v for v in page.visuals.values() if v.get("visual") is slicer)
+    container["isHidden"] = True
+    assert notes() == [finding]
+    for _, other in region[1:]:
+        del other["syncGroup"]
+    assert not notes()  # independent slicers alone are fine
+
+
 def test_hub_example_notes_only():
     found = audit(Project.open(HUB))
     assert codes(found, "problem") == [] and codes(found, "warning") == []

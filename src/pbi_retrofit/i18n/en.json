@@ -31,6 +31,7 @@
   "audit.card_label": "card shows its title and also its own label: the name appears twice and the value may not fit",
   "audit.outside": "visual crosses the page edge (ends at {right}, {bottom}; the page is {width} x {height}): it is cut, or the page stretches when exported",
   "audit.hidden_filter": "hidden slicer with a saved selection: it filters the page and readers cannot see it",
+  "audit.partial_sync": "This slicer is independent, but a slicer for the same field is synced on another page",
   "audit.covered": "visual covered by another data visual: readers never see it",
   "audit.composed": "page drawn by hand ({reasons}): a migration should keep its body as designed (body: keep)",
   "audit.reason.grid": "many cards",

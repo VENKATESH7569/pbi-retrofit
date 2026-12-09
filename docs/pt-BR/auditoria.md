@@ -32,6 +32,7 @@ O código de saída é 1 quando há pelo menos um problema, então dá para usar
 
 | Código | Significado |
 | --- | --- |
+| `partial_sync` | Este slicer é independente, mas há um slicer sincronizado para o mesmo campo em outra página |
 | `covered` | Visual de dados totalmente coberto por outro: quem lê nunca o vê |
 | `composed` | Página desenhada à mão (muitos cards, visuais sobrepostos, botões que abrem bookmarks): numa migração, o corpo deve ser mantido (`body: keep`) |
 | `theme` | Visuais tiram parte do conteúdo do tema (por exemplo, rótulos "valor (percentual)"): uma troca de tema os mudaria. O `migrate` os preserva |

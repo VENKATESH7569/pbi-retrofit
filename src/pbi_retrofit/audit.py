@@ -56,6 +56,8 @@ def audit(project: Project) -> list[Finding]:
             visual = names[by_display[page]].get(visual, visual)
         out.append(Finding("problem", "ref", page, visual or None, {"detail": prob.detail}))
 
+    synced_pages: dict[str, set[str]] = {}
+    unsynced_slicers = []
     for p in project.pages:
         width, height = float(p.meta.get("width") or 1280), float(p.meta.get("height") or 720)
         for v in p.visuals.values():
@@ -68,6 +70,16 @@ def audit(project: Project) -> list[Finding]:
             if card_shows_title_and_label(v):
                 out.append(Finding("warning", "card_label", page, alias))
             hidden = _is_hidden(p, v)
+            if kind(v) == "slicer":
+                visual = v["visual"]
+                roles = visual.get("query", {}).get("queryState", {})
+                values = roles.get("Values", roles.get("Data", {}))
+                fields = {proj["queryRef"] for proj in values.get("projections", []) if proj.get("queryRef")}
+                if visual.get("syncGroup", {}).get("groupName"):
+                    for field in fields:
+                        synced_pages.setdefault(field, set()).add(p.name)
+                elif fields:
+                    unsynced_slicers.append((p.name, page, alias, fields))
             if not hidden:
                 x, y = p.absolute(v)
                 w, h = v["position"].get("width", 0), v["position"].get("height", 0)
@@ -82,6 +94,10 @@ def audit(project: Project) -> list[Finding]:
         reasons = _composed(p, sorted(p.visuals.values(), key=lambda v: p.absolute(v)[1]))
         if reasons and p.meta.get("type") != "Tooltip":
             out.append(Finding("note", "composed", p.display_name, None, {"reasons": reasons}))
+
+    for page_id, page, alias, fields in unsynced_slicers:
+        if any(synced_pages.get(field, set()) - {page_id} for field in fields):
+            out.append(Finding("note", "partial_sync", page, alias))
 
     broken = {f.page for f in out if f.level == "problem" and f.page}
     for name in orphan_bookmarks(project):

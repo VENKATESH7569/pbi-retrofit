@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A note also identifies independent slicers whose field is synced on another page.
+
 ## 0.2.0 (2026-12-08)
 
 First version on PyPI: `pipx install pbi-retrofit`.

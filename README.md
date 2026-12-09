@@ -77,6 +77,8 @@ without changing anything.
 pbi-retrofit audit ./MyReport            # add --json for tools, -o audit.txt to keep it
 ```
 
+A note also identifies independent slicers whose field is synced on another page.
+
 *Problems* are broken references (fields, links, bookmarks, images). *Warnings* are text that does
 not fit, cards that show their name twice, visuals crossing the page edge, hidden slicers that still
 filter, bookmarks pointing nowhere. *Notes* are worth knowing before a change: visuals covered by

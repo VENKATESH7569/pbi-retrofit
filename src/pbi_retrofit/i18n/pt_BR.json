@@ -31,6 +31,7 @@
   "audit.card_label": "card mostra o título e também o próprio rótulo: o nome aparece duas vezes e o valor pode não caber",
   "audit.outside": "visual passa da borda da página (termina em {right}, {bottom}; a página tem {width} x {height}): fica cortado, ou a página estica ao exportar",
   "audit.hidden_filter": "slicer oculto com seleção salva: filtra a página e quem lê não vê",
+  "audit.partial_sync": "Este slicer é independente, mas há um slicer sincronizado para o mesmo campo em outra página",
   "audit.covered": "visual coberto por outro visual de dados: quem lê nunca o vê",
   "audit.composed": "página desenhada à mão ({reasons}): numa migração, o corpo deve ser mantido como está (body: keep)",
   "audit.reason.grid": "muitos cards",

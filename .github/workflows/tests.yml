@@ -33,3 +33,73 @@ jobs:
           git diff --exit-code -- examples
       - name: Example recipe
         run: pbi-retrofit run examples/recipe.yaml --force
+
+  windows-guide:
+    # Follows docs/en/windows.md in PowerShell, from a folder whose name has a space and an accent.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Keep LF line endings (examples are compared byte for byte)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests on Windows
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -e ".[dev]"
+          .venv\Scripts\python -m pytest -q
+      - name: "Guide, step 2: install with pipx (from this checkout instead of PyPI)"
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          py -m pip install --user pipx
+          py -m pipx ensurepath
+          py -m pipx install .
+          # "close PowerShell and open it again": the next steps see the pipx folder on PATH
+          py -m pipx environment --value PIPX_BIN_DIR | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: "Guide, step 3: the examples"
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $base = "C:\pbi teste\relatórios"
+          New-Item -ItemType Directory -Force $base | Out-Null
+          Copy-Item -Recurse examples "$base\pbi-retrofit-main\examples"
+          cd "$base\pbi-retrofit-main\examples"
+          (Get-Command pbi-retrofit).Source
+          pbi-retrofit --version
+          pbi-retrofit inspect-template template-aurora
+          pbi-retrofit inventory report-sales --layout my-layout.yaml
+          pbi-retrofit migrate --template template-aurora --report report-sales `
+              --layout sales-layout.yaml --out out\sales
+          pbi-retrofit preview out\sales
+          if (-not (Test-Path out\sales\preview.html)) { throw "preview.html was not written" }
+          pbi-retrofit --lang pt audit report-hub
+      - name: "Guide, step 4: own reports with a recipe, run twice"
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $pbi = "C:\pbi teste\relatórios"
+          $ex = "$pbi\pbi-retrofit-main\examples"
+          New-Item -ItemType Directory -Force "$pbi\templates", "$pbi\reports", "$pbi\work\Sales" | Out-Null
+          Copy-Item -Recurse "$ex\template-aurora" "$pbi\templates\Aurora"
+          Copy-Item -Recurse "$ex\report-sales" "$pbi\reports\Sales"
+          cd "$pbi\work\Sales"
+          pbi-retrofit inventory "$pbi\reports\Sales" --layout layout.yaml
+          @(
+            'template: ../../templates/Aurora'
+            'report: ../../reports/Sales'
+            'out: ../../out/Sales-aurora'
+            'steps:'
+            '  - clean-orphan-bookmarks'
+            '  - layout-migration: { layout: layout.yaml }'
+            '  - ascii-file-names'
+          ) | Set-Content -Encoding utf8 recipe.yaml
+          pbi-retrofit run "$pbi\work\Sales\recipe.yaml" --force
+          pbi-retrofit run "$pbi\work\Sales\recipe.yaml" --force
+          if (-not (Test-Path "$pbi\out\Sales-aurora\Sales.pbip")) { throw "no migrated report" }
+      - name: "Guide: py -m pbi_retrofit works without the command on PATH"
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          .venv\Scripts\python -m pbi_retrofit --version

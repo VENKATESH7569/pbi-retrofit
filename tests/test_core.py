@@ -48,6 +48,27 @@ def test_example_dax_quotes_table_names():
                     assert not re.search(rf"(?<!['\w]){re.escape(t)}(?=[\[)])", dax), (tmdl, line)
 
 
+def test_language_follows_the_system(monkeypatch):
+    from pbi_retrofit import i18n
+    for var in ("PBI_RETROFIT_LANG", "LANG"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(i18n.locale, "getlocale", lambda: ("Portuguese_Brazil", "1252"))   # Windows
+    assert i18n.detect() == "pt" and i18n.detect("en") == "en"
+    monkeypatch.setattr(i18n.locale, "getlocale", lambda: ("English_United States", "1252"))
+    assert i18n.detect() == "en"
+    monkeypatch.setattr(i18n.locale, "getlocale", lambda: (None, None))
+    assert i18n.detect() == "en"
+    monkeypatch.setenv("LANG", "pt_BR.UTF-8")
+    assert i18n.detect() == "pt"
+
+
+def test_module_entry_point():
+    import subprocess
+    import sys
+    out = subprocess.run([sys.executable, "-m", "pbi_retrofit", "--version"], capture_output=True, text=True)
+    assert out.returncode == 0 and out.stdout.startswith("pbi-retrofit ")
+
+
 def test_aliases():
     page = Project.open(REPORT).page("Overview")
     readable, neutral = page_aliases(page)

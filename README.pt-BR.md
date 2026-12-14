@@ -38,7 +38,9 @@ O pbi-retrofit divide o trabalho em dois:
 
 ## Instalação
 
-Python 3.10 ou mais novo.
+Python 3.10 ou mais novo. **No Windows**, ao lado do Power BI Desktop, siga o passo a passo do
+[guia para Windows](docs/pt-BR/windows.md): Python sem permissão de administrador, comandos no
+PowerShell, organização de pastas e as armadilhas (caminhos longos, OneDrive).
 
 ```bash
 pipx install pbi-retrofit                # ou: uv tool install pbi-retrofit
@@ -114,7 +116,7 @@ saída é 1 quando há problemas. Veja [auditoria](docs/pt-BR/auditoria.md).
 | `run receita.yaml` | Roda uma sequência de transformações |
 | `list-transforms` | Lista as transformações, inclusive plugins |
 
-Opções gerais: `--lang pt|en` (padrão: a variável `LANG`), `--version`. `migrate` e `transform`
+Opções gerais: `--lang pt|en` (padrão: `PBI_RETROFIT_LANG`, `LANG` e, sem elas, o idioma do sistema), `--version`. `migrate` e `transform`
 aceitam `--dry-run` e não substituem uma pasta de saída com arquivos sem `--force`.
 
 **Schemas oficiais.** `validate --schemas PASTA` confere cada arquivo contra uma cópia local de

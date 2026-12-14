@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Windows guide (`docs/en/windows.md`, `docs/pt-BR/windows.md`): install without administrator
+  rights, PowerShell commands, folder layout, long paths and OneDrive. CI runs its commands on
+  Windows, from a folder with a space and an accent.
+- Messages follow the language of the system when `--lang`, `PBI_RETROFIT_LANG` and `LANG` are not
+  set (Windows does not set `LANG`).
+- `python -m pbi_retrofit` (`py -m pbi_retrofit` on Windows) runs the tool when the command is not on
+  PATH.
+
 ## 0.2.0 (2026-12-08)
 
 First version on PyPI: `pipx install pbi-retrofit`.

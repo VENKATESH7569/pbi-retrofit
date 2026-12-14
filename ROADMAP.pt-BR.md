@@ -22,8 +22,10 @@ Checagens da versão:
 
 ## Próxima: 0.3, facilitar a primeira migração
 
-- [ ] **Guia para Windows.** O Power BI Desktop roda no Windows: passo a passo para instalar e
+- [x] **Guia para Windows.** O Power BI Desktop roda no Windows: passo a passo para instalar e
       rodar lá, com organização de pastas e receitas ([#3](https://github.com/edneyroberto/pbi-retrofit/issues/3)).
+      [docs/pt-BR/windows.md](docs/pt-BR/windows.md); um job do CI roda os comandos dele no Windows.
+      Ainda bem-vindo: alguém seguir o guia num Windows do zero, instalador incluído.
 - [ ] **Restilizar corpos mantidos (opcional).** Com `body: keep`, cards, botões e formas ficam com
       o visual antigo. Um `restyle: true` opcional daria a eles as fontes, cores e cantos do
       modelo, mantendo as posições ([#4](https://github.com/edneyroberto/pbi-retrofit/issues/4)).

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-14)
+
+Windows: a step-by-step guide, checked by CI on Windows.
 
 - Windows guide (`docs/en/windows.md`, `docs/pt-BR/windows.md`): install without administrator
   rights, PowerShell commands, folder layout, long paths and OneDrive. CI runs its commands on

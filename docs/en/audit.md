@@ -26,14 +26,14 @@ The exit code is 1 when there is at least one problem, so it can run in a pipeli
 | `card_label` | A one-value card shows the visual title and also its own label: the name appears twice |
 | `outside` | A visible visual crosses the page edge: it is cut, or the page stretches when exported |
 | `hidden_filter` | A hidden slicer (or a slicer in a hidden group) has a saved selection: it filters the page and readers cannot see it |
-| `button_no_action` | visible button with no action, or with its action turned off: clicking it does nothing |
+| `button_no_action` | A visible button has no action, or its action is turned off: clicking it does nothing |
 | `orphan` | A bookmark points to a page or visuals that no longer exist |
 
 ## Notes: worth knowing before a change
 
 | Code | Meaning |
 | --- | --- |
-| `partial_sync` | independent slicer, but the same field is synced on other pages: readers may expect the filter to follow them |
+| `partial_sync` | An independent slicer whose field is synced by a slicer on other pages: readers may expect the filter to follow them |
 | `covered` | A data visual is fully covered by another one: readers never see it |
 | `composed` | The page is drawn by hand (many cards, stacked visuals, buttons opening bookmarks): a migration should keep its body (`body: keep`) |
 | `theme` | Visuals take part of their content from the theme (for example "value (percent)" labels): a theme change would alter them. `migrate` keeps them |

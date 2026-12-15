@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- The audit names the pages where an independent slicer’s field is synced.
-- The audit warns about visible buttons with missing or disabled actions.
+- New audit note `partial_sync`: an independent slicer whose field is synced on other pages, with the
+  names of those pages (#23, by @VENKATESH7569).
+- New audit warning `button_no_action`: a visible button with no action, or with its action turned
+  off (#24, by @VENKATESH7569).
 
 ## 0.2.1 (2026-12-14)
 

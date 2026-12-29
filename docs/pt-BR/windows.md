@@ -79,7 +79,8 @@ C:\pbi\
 ```
 
 1. Salve o template e o relatório como **PBIP no formato PBIR** (Power BI Desktop: *Arquivo >
-   Salvar como > Projeto do Power BI*, com o recurso em versão prévia PBIR ligado) nessas pastas.
+   Salvar como > Projeto do Power BI*) nessas pastas. Se o projeto for antigo, veja
+   [como converter relatórios legados](#legacy-pbir).
 2. Descreva o relatório e gere o rascunho do layout:
 
 ```powershell
@@ -109,6 +110,35 @@ pbi-retrofit run C:\pbi\trabalho\Vendas\recipe.yaml --force
 
 Antes de migrar, `pbi-retrofit audit C:\pbi\relatorios\Vendas` aponta problemas no original sem
 alterar nada.
+
+<a id="legacy-pbir"></a>
+
+## Converter um relatório legado para PBIR
+
+Um projeto PBIP não está necessariamente no formato PBIR aprimorado. Confira a pasta `.Report`:
+
+- PBIR-Legacy: `Vendas.Report/report.json` na raiz, sem `definition/report.json`.
+- PBIR: `Vendas.Report/definition/report.json`, além de `definition/pages/pages.json` e arquivos
+  separados para páginas e visuais. O arquivo `definition.pbir`, sozinho, não comprova o formato aprimorado.
+
+1. Guarde uma cópia de segurança da pasta PBIP original (incluindo o modelo semântico) ou do PBIX
+   original. Trabalhe em uma cópia local separada e abra-a em uma versão recente do Power BI Desktop.
+2. Edite e salve o relatório legado no Desktop. O PBIR é o formato padrão nas versões recentes;
+   salvar um relatório legado alterado faz a conversão automaticamente. Para salvar um PBIX como
+   projeto, use *Arquivo > Salvar como > Projeto do Power BI (*.pbip)* em uma nova pasta. Nas versões
+   antigas, habilite o formato aprimorado de relatório em *Arquivo > Opções e configurações > Opções >
+   Recursos de versão prévia*, caso esteja disponível, e reinicie o Desktop antes de salvar.
+3. Feche o Desktop e confira os arquivos PBIR acima. Não renomeie nem mova manualmente o único
+   JSON legado para `definition`: a estrutura é diferente.
+4. Reabra a cópia no Desktop. Confira a quantidade de páginas e visuais, slicers, filtros salvos,
+   bookmarks, interações e conexões com o modelo. Se a conversão falhar, guarde o original e consulte
+   [as orientações da Microsoft para converter em PBIR](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-report).
+5. Aponte a ferramenta para a pasta convertida, por exemplo
+   `pbi-retrofit --lang pt audit C:\pbi\relatorios\Vendas-PBIR`. Um achado da auditoria ou código
+   de saída 1 ainda pode indicar problemas no relatório; a mensagem de formato legado não deve
+   mais aparecer. Não compartilhe metadados de relatórios reais ao pedir ajuda.
+
+O pbi-retrofit não realiza essa conversão.
 
 ## Armadilhas do Windows
 

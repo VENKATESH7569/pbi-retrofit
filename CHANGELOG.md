@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Legacy reports: a localized error points to the Windows guide for saving and checking a separate
+  enhanced PBIR copy (#20).
+
 - New audit note `partial_sync`: an independent slicer whose field is synced on other pages, with the
   names of those pages (#23, by @VENKATESH7569).
 - New audit warning `button_no_action`: a visible button with no action, or with its action turned

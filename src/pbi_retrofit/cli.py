@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .core.project import Project, ProjectError
+from .core.project import LegacyReportError, Project, ProjectError
 from .i18n import detect, t
 from .transforms.base import Result, registry
 
@@ -311,6 +311,9 @@ def main(argv: list[str] | None = None) -> int:
     lang = detect(args.lang)
     try:
         return args.fn(args, lang)
+    except LegacyReportError:
+        print(t(lang, "error", msg=t(lang, "project.legacy")), file=sys.stderr)
+        return 2
     except (ProjectError, KeyError, ValueError, FileNotFoundError, FileExistsError) as e:
         print(t(lang, "error", msg=e), file=sys.stderr)
         return 2

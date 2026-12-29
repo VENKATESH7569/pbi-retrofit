@@ -17,6 +17,7 @@
   "validate.fail": "A validação encontrou problemas.",
   "preview.ok": "Prévia gravada em {path} (um wireframe, não a renderização real).",
   "transform.ok": "Transformação '{name}' aplicada. Resultado em {path}",
+  "project.legacy": "Formato de relatório legado (um único report.json). Salve primeiro uma cópia em PBIR no Power BI Desktop. Veja https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/pt-BR/windows.md#legacy-pbir",
   "error": "Erro: {msg}",
   "warnings": "Avisos",
   "decisions": "Decisões para revisar",

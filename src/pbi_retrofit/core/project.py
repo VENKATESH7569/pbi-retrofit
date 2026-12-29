@@ -24,6 +24,10 @@ class ProjectError(Exception):
     """Raised when a folder is not a PBIR project the tool can work with."""
 
 
+class LegacyReportError(ProjectError):
+    """Raised for PBIR-Legacy reports, which must be converted in Desktop."""
+
+
 def load_json(path: Path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -119,7 +123,10 @@ class Project:
         definition = report_dir / "definition"
         if not (definition / "report.json").is_file():
             if (report_dir / "report.json").is_file():
-                raise ProjectError("legacy report format (single report.json): save the report as PBIR in Power BI Desktop first")
+                raise LegacyReportError(
+                    "legacy report format (single report.json): save the report as PBIR in Power BI Desktop first. "
+                    "See https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/windows.md#legacy-pbir"
+                )
             raise ProjectError(f"no definition/report.json in {report_dir}")
 
         model_dir = None

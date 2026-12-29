@@ -89,7 +89,7 @@ there are problems. See [audit](https://github.com/edneyroberto/pbi-retrofit/blo
 ## Your own reports
 
 1. **Save both projects as PBIP with the PBIR format** (Power BI Desktop: *File > Save as >
-   Power BI project*, with the *PBIR* preview feature on).
+   Power BI project*). For an older report, see [converting legacy reports](docs/en/windows.md#legacy-pbir).
 2. **Tag the template once.** In Power BI Desktop, write a tag between brackets in the
    *Alt text* of each component (or in the name of a group): `[header]`, `[title]`,
    `[tab-active]`, `[tab]`, `[filter-bar]`, `[slicer]`, `[kpi-bg]`, `[kpi-card]`, `[container]`…

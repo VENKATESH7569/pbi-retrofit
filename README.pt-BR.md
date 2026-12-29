@@ -91,7 +91,7 @@ em outras páginas. O código de saída é 1 quando há problemas. Veja [auditor
 ## Com os seus relatórios
 
 1. **Salve os dois projetos como PBIP no formato PBIR** (Power BI Desktop: *Arquivo > Salvar como
-   > Projeto do Power BI*, com o recurso de visualização *PBIR* ligado).
+   > Projeto do Power BI*). Para relatórios antigos, veja [como converter relatórios legados](docs/pt-BR/windows.md#legacy-pbir).
 2. **Marque o modelo uma vez.** No Power BI Desktop, escreva uma tag entre colchetes no *Texto
    alternativo* de cada componente (ou no nome de um grupo): `[header]`, `[title]`,
    `[tab-active]`, `[tab]`, `[filter-bar]`, `[slicer]`, `[kpi-bg]`, `[kpi-card]`, `[container]`…

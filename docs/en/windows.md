@@ -78,7 +78,8 @@ C:\pbi\
 ```
 
 1. Save the template and the report as **PBIP with the PBIR format** (Power BI Desktop: *File > Save
-   as > Power BI project*, with the PBIR preview feature on) into those folders.
+   as > Power BI project*) into those folders. See [converting legacy reports](#legacy-pbir) if you have
+   an older project.
 2. Describe the report and draft its layout:
 
 ```powershell
@@ -108,6 +109,34 @@ pbi-retrofit run C:\pbi\work\Sales\recipe.yaml --force
 
 Before migrating, `pbi-retrofit audit C:\pbi\reports\Sales` points out problems in the original
 without changing anything.
+
+<a id="legacy-pbir"></a>
+
+## Convert a legacy report to PBIR
+
+A PBIP project is not necessarily in the enhanced PBIR format. Check its `.Report` folder:
+
+- PBIR-Legacy: `Sales.Report/report.json` at the root, with no `definition/report.json`.
+- PBIR: `Sales.Report/definition/report.json`, plus `definition/pages/pages.json` and separate page
+  and visual files. The `definition.pbir` file alone is not proof of the enhanced format.
+
+1. Keep a backup of the original PBIP folder (including its semantic model), or the original PBIX.
+   Work on a separate local copy. Open that copy in a recent Power BI Desktop release.
+2. Edit and save the legacy report in Desktop. PBIR is the default in recent releases; saving a
+   changed legacy report converts it automatically. To save a PBIX as a project, use
+   *File > Save as > Power BI project (*.pbip)* in a new folder. On older Desktop releases, enable
+   the enhanced report format in *File > Options and settings > Options > Preview features* if
+   offered, then restart Desktop before saving.
+3. Close Desktop and check for the PBIR files above. Do not manually rename or move the single
+   legacy JSON file into `definition`: it has a different structure.
+4. Reopen the copy in Desktop. Check page and visual counts, slicers, saved filters, bookmarks,
+   interactions and model connections. If the conversion fails, keep the original and follow
+   [Microsoft's PBIR conversion guidance](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-report#convert-existing-report-to-pbir).
+5. Point the tool at the converted folder, for example `pbi-retrofit audit C:\pbi\reports\Sales-PBIR`.
+   An audit finding or exit code 1 can still indicate report problems; the legacy-format diagnostic
+   should no longer appear. Do not share real report metadata when asking for help.
+
+pbi-retrofit does not perform this conversion itself.
 
 ## Windows pitfalls
 

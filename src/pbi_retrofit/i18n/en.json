@@ -17,6 +17,7 @@
   "validate.fail": "Validation found problems.",
   "preview.ok": "Preview written to {path} (a wireframe, not the real rendering).",
   "transform.ok": "Transformation '{name}' applied. Result in {path}",
+  "project.legacy": "Legacy report format (single report.json). Save a separate PBIR copy in Power BI Desktop first. See https://github.com/edneyroberto/pbi-retrofit/blob/main/docs/en/windows.md#legacy-pbir",
   "error": "Error: {msg}",
   "warnings": "Warnings",
   "decisions": "Decisions to review",
